@@ -4700,6 +4700,15 @@
           "timestamp": "2026-11-24T21:26:01Z",
           "scope": "Branch fix/tests-hermetic-ollama: tests/conftest.py guard so the suite never runs a real Ollama CLI, with tests/test_oliver_ci_no_real_ollama.py, on top of the Critical/High hardening patch; frozen source sha256:0cd03dc2048788d9f8cdb40f9014136a2e953d0e1fc1b48e0ea2a04b0f54e0ed",
           "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:ab505238bfb04f107edcf446ce1c8ff0ad31f8c57f836e165e27678b48d51dd2",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-28T20:47:12Z",
+          "scope": "Chrome 158.0.8127.88 package, measured inventory and coupled qualification pin refresh over 661d2ee; frozen source sha256:8747f5a58eb685b0c3b4c9e91e3b69e30b4de9234caabde4077c61cf94fb263d",
+          "limitations": "Local inventory and finite regressions do not qualify hosted Windows, browser containment, native signing or public delivery. No hosted CI run. No policy waiver."
         }
       ]
     },
@@ -7939,6 +7948,15 @@
           "timestamp": "2026-11-24T21:26:01Z",
           "scope": "Branch fix/tests-hermetic-ollama: tests/conftest.py guard so the suite never runs a real Ollama CLI, with tests/test_oliver_ci_no_real_ollama.py, on top of the Critical/High hardening patch; frozen source sha256:8dc7bf98f42e9bbcfe3677ec734a0f4c024aca56492782951cc39639b2a8d357",
           "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:ab505238bfb04f107edcf446ce1c8ff0ad31f8c57f836e165e27678b48d51dd2",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-28T20:47:12Z",
+          "scope": "Chrome 158.0.8127.88 package, measured inventory and coupled qualification pin refresh over 661d2ee; frozen source sha256:8747f5a58eb685b0c3b4c9e91e3b69e30b4de9234caabde4077c61cf94fb263d",
+          "limitations": "Local inventory and finite regressions do not qualify hosted Windows, browser containment, native signing or public delivery. No hosted CI run. No policy waiver."
         }
       ]
     },
