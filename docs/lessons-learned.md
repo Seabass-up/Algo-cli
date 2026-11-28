@@ -3897,6 +3897,48 @@ it; none did here. Tests that build a real Ollama client may still send HTTP
 requests to a server at 127.0.0.1:11434 when one is running; that was not
 measured and is not addressed here.
 
+## 2026-11-28: The Chrome Pin Went Stale While The Boron Job Waited For Approval
+
+**Symptom and cause:** Hosted CI for `main` at 661d2ee (run 45716851998)
+passed every job except Boron public-browser boundary, which stopped with
+`hosted_browser_security_update_stale`. That job waits for the protected
+`browser-hardening` approval; it waited from 2026-11-25 to 2026-11-28. The pin
+was Chrome `155.0.8059.84`. Google's newest Linux stable, `158.0.8127.88`, began
+serving 2026-11-23T20:45:37Z: about 50 hours old at the merge, inside the
+72-hour gate, and 120 hours old when the job ran. Running `main`'s own
+`fetch_browser_release_evidence()` and `security_update_lag_ms()` locally gives
+the same rejection. Nothing in PRs 101 to 103 touched the browser. This repeats
+the 2026-09-22 entry.
+
+**Repair:** Pinned `158.0.8127.88-1`: VersionHistory serving start
+`2026-11-23T20:45:37.426203Z` (release-at-ms `1795466737426`) and deb SHA-256
+`a656b2db00a8cb7f13a1d754f6aad91f84014906452c6dfb7f3ead93035da03b` from Google's
+apt index, checked against the real download inside the build. Building the
+pinned stage through `dpkg-query` on linux/amd64 measures 228 entries, digest
+`b48e1fee74103088c2860f8db18ae22b507804b45d7dcd3946cf84e34ea599ab`; putting the
+old Chrome version back into that lock reproduces the old digest, so Chrome is
+the only changed package. Updated the image labels, SBOM purl, hosted validator,
+fixtures (the newer-but-stale fixture is now `.89`, the hosted live evidence's
+`browser_major` is 158) and the two docs that name the pin. Regenerated M8,
+appended its HARD-080/HARD-081 rows and rewrote the M9 audit; Nathan's report
+verifies unchanged.
+
+**Verification and limits:** The local freshness check passes with zero lag. A
+full linux/amd64 build of the real browser Dockerfile passes every strict
+checksum, including the new lock. 802 Boron, Xenon and Carbon tests pass with 1
+skip. M8 reports 9 pass, 5 blocked, 0 failures; the hardening gate, M9 and Nathan
+verify. The first M8 run failed `focused_adversarial_suite` only because the
+environment was an editable install (`source_shadowed`); reinstalling with
+`--no-editable`, as CI does, passes. Full local CI results are in the PR. The
+hosted Boron job, image publication and attestation have not run on this source.
+
+**Prevention:** A pin passes only while it is the newest stable or the newest is
+under 72 hours old, and Chrome ships about weekly. Approve the Boron deployment
+soon after a merge to `main`. If it has waited more than a day, recheck
+freshness locally before approving rather than approving a run that will block.
+When refreshing, search for the bare major version as well as the full version
+string; one fixture holds only the major.
+
 ## Repair Log Checklist
 
 - Date and component.
