@@ -725,6 +725,13 @@ def decide(cfg: Any, state: Any, questions: dict[str, Any], *, provider: str | N
                 "next": "Use the main model or fix the explicit provider configuration; no action was authorized."}
 
 
+def model_visible_routing(cfg: Any, routing: dict) -> dict:
+    # A local decision is not evidence that the conversational model is local.
+    if getattr(cfg, "decision_share_reference_metadata", False) is True:
+        return routing
+    return {k: v for k, v in routing.items() if k not in {"recommendations", "reference_catalog"}}
+
+
 def decision_decide(state: str | dict | list, questions: dict, provider: str | None = None, task: str = "",
                     local_only: bool = True, policy: dict | None = None, cfg: Any = None) -> str:
     """Answer bounded questions with a configured decision provider; never execute actions.
@@ -749,5 +756,9 @@ def decision_decide(state: str | dict | list, questions: dict, provider: str | N
     arithmetic, probability calculations, graph algorithms and proofs need authorized
     deterministic verification. Never count this tool as mutation verification.
     """
-    return encoded(decide(cfg, state, questions, provider=provider, task=task,
-                          local_only=local_only, policy=policy)).decode()
+    result = decide(cfg, state, questions, provider=provider, task=task,
+                    local_only=local_only, policy=policy)
+    routing = result.get("routing")
+    if isinstance(routing, dict):
+        result["routing"] = model_visible_routing(cfg, routing)
+    return encoded(result).decode()

@@ -1,5 +1,37 @@
 # Lessons Learned
 
+## 2026-12-11: Keep reference metadata separate from routing permission
+
+Remote routing could include catalog candidates, and a local decision could
+forward recommendations through model tools and checkpoint details. Check
+the destination on each attempt, including fallback. Only an explicit boolean
+`decision_share_reference_metadata: true` permits sharing reference metadata
+with a remote coordinator or in model-visible routing results. This setting
+does not authorize a remote request or protect text supplied by the caller.
+
+Title ranking also missed exact IDs, and hash-checked edits could overwrite
+generated views. Match whole IDs after eligibility checks and reject edits to
+generated views even with a current hash. Keep tests for near matches,
+ineligible records, and remote failure followed by local fallback.
+
+Local verification: `python -m pytest -q tests/test_algorithm_catalog_tools.py
+tests/test_decision_catalog.py tests/test_decision_checkpoints.py
+tests/test_decision_coordinator.py` passed 162 tests using synthetic data.
+Provider fixtures do not establish live inference or hosted qualification.
+
+### Pre-push dependency checks
+
+The locked audit environment still resolved filelock 4.2.4. Refreshing just
+that lock entry to 4.5.1 cleared the frozen requirements audit; the eight
+supply-chain tests passed. Keep audit tools outside the Python 3.10 dev set.
+
+The website lock included affected cross-spawn, terser, minimatch, glob and
+ws versions. Update the vendored adapter's exact glob dependency and its
+consumer test together. Check both minimatch 11 consumers and both ws
+consumers; a top-level update alone can leave nested versions unchanged.
+The local lock-only npm audit reported zero vulnerabilities. Keep install,
+build and behavior tests separate from dependency audits.
+
 ## 2026-11-07: Review Partial Handoffs At Every Exit
 
 **Confirmed issues (PR #96):** A signed Agent Block that exhausted its work

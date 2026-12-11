@@ -304,6 +304,8 @@ class TaskCheckpoints:
         routing = value.get("routing", {})
         if type(routing) is not dict:
             routing = {}
+        # Both the prompt and the inspectable receipt can reach a remote model.
+        routing = decisions.model_visible_routing(self.cfg, routing)
         packet = {"phase": self.phase, "ok": value.get("ok") is True,
                   "status": "validated" if value.get("ok") is True else
                             "deferred" if value.get("coordinator_completed") is True else "failed",

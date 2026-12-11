@@ -90,7 +90,7 @@ def test_checkpoint_preserves_policy_refusal_without_claiming_provider_outage(mo
 
 
 def test_compact_context_preserves_answer_uncertainty_and_inspectable_details(monkeypatch):
-    cfg, controller, calls = setup(monkeypatch)
+    cfg, controller, calls = setup(monkeypatch, decision_share_reference_metadata=True)
     controller.start_if_due()
     context = controller.context_for_request()
     packet = json.loads(context.split("## Runtime-owned decision checkpoint\n")[1])
@@ -118,7 +118,7 @@ def test_invalid_receipt_lookup_does_not_probe_or_infer(monkeypatch, identifier)
 
 
 def test_oversized_detail_cannot_return_an_older_receipt(monkeypatch):
-    cfg, controller, _ = setup(monkeypatch)
+    cfg, controller, _ = setup(monkeypatch, decision_share_reference_metadata=True)
     controller._finish({"ok": False, "error": "fixture"}, False)
     assert json.loads(decisions.decision_status(cfg=cfg, checkpoint=0))["ok"]
     controller._finish({"ok": False, "error": "fixture", "routing": {
@@ -155,7 +155,7 @@ def setup(monkeypatch, *, approved=True, task="Review the parser source", allowe
 
 
 def test_preapproved_task_runs_in_background_without_main_model_opt_in(monkeypatch):
-    cfg, controller, calls = setup(monkeypatch)
+    cfg, controller, calls = setup(monkeypatch, decision_share_reference_metadata=True)
     controller.start_if_due()
     context = controller.context_for_request()
     assert len(calls) == 1 and calls[0]["thread"].startswith("algo-task-checkpoint")
@@ -360,6 +360,18 @@ def test_secret_or_non_source_read_is_not_automatically_forwarded(monkeypatch):
     controller.context_for_request()
     assert "PRIVATE" not in json.dumps(calls)
     assert all("omitted" in row for row in calls[0]["args"]["state"]["recent_evidence"])
+
+
+def test_local_reference_metadata_never_enters_prompt_or_model_diagnostics(monkeypatch):
+    cfg, controller, _ = setup(monkeypatch)
+    controller._finish({"ok": True, "routing": {
+        "reference_catalog": {"catalog_sha256": "PRIVATE_HASH"},
+        "recommendations": {"algorithms": {"selected": {"id": "PRIVATE_ID"}}},
+    }}, False)
+    assert "PRIVATE_" not in controller.context
+    detail = decisions.decision_status(cfg=cfg, checkpoint=controller.count)
+    assert json.loads(detail)["ok"] and "PRIVATE_" not in detail
+    controller.close()
 
 
 def test_main_loop_receives_automatic_checkpoint_without_model_call(monkeypatch, tmp_path):

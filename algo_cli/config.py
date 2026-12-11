@@ -2554,6 +2554,7 @@ class Config:
     decision_router_min_margin: float = 0.15
     decision_router_min_fit: float = 0.8
     decision_router_timeout_seconds: float = 15.0
+    decision_share_reference_metadata: bool = False
     decision_readiness_ttl_seconds: float = 5.0
     decision_initial_wait_seconds: float = 5.0
     decision_checkpoints_enabled: bool = True

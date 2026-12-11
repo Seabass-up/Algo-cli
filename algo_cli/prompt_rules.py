@@ -47,9 +47,9 @@ def catalog_guidance(config_dir: Path | None = None) -> str:
     from .config import CONFIG_DIR
 
     return (
-        f"Read/update catalog: {(config_dir or CONFIG_DIR) / 'ALGO.md'}. "
-        "Use algorithm_catalog_read/algorithm_catalog_edit (action_search), not filesystem tools. "
-        "Absent means unpopulated; docs/ALGO.md is only the empty public template. "
+        f"Read/update {(config_dir or CONFIG_DIR) / 'ALGO.md'}: "
+        "algorithm_catalog_read/algorithm_catalog_edit, not filesystem tools. "
+        "Generated views: read only. docs/ALGO.md: empty public template. "
         "Never publish the user's catalog or custom kernels."
     )
 

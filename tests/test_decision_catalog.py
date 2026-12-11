@@ -29,6 +29,25 @@ def test_catalog_ranks_local_metadata_without_importing_custom_implementations(m
     assert catalog.questions_for(result)["algorithms"]["criteria"]["none"]
 
 
+def test_exact_ids_precede_titles_without_reviving_retired_or_excluded_rows(monkeypatch, tmp_path):
+    monkeypatch.setattr(catalog.config, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(catalog.manifest, "list_kernels", lambda: [])
+    monkeypatch.setattr(catalog.harness, "runtime_pattern_context",
+                        lambda: catalog.pattern_catalog.PatternContext(environment="darwin"))
+    (tmp_path / "ALGO.md").write_text(
+        "### Q7. Alpha\nStatus: proposed\n### Q70. Beta\nStatus: wired\n"
+        "### R23. Gamma\nStatus: proposed\n### T41. Delta\nStatus: retired\n"
+        '### T42. Epsilon\nStatus: proposed\n**Applicability:** {"environments":["windows"]}\n'
+    )
+    def ids(query):
+        return [x["id"] for x in catalog.candidates(Config(), {}, query)["algorithms"]]
+
+    assert ids("Q7") == ["Q7"]
+    assert ids("q70") == ["Q70"]
+    assert ids("Use (r23), Q7, Q7 and Beta") == ["R23", "Q7", "Q70"]
+    assert not ids("T41 T42 XQ7 Q71")
+
+
 def test_catalog_errors_and_empty_public_template_do_not_invent_algorithms(monkeypatch, tmp_path):
     monkeypatch.setattr(catalog.config, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(catalog.manifest, "list_kernels", lambda: [])

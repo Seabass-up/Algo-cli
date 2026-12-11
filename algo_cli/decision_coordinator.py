@@ -212,12 +212,17 @@ def coordinate(cfg: Any, state: Any, questions: dict, *, task: str, local_only: 
     if not eligible:
         receipt["status"] = "needs_main_model"
         raise RoutingError("no_compatible_decision_provider", receipt)
-    references = decision_catalog.candidates(cfg, questions, task)
-
     def route_with(name: str) -> tuple[str, dict]:
         provider = d.provider_for(name, cfg)
         if offline and not provider.local:
             raise d.DecisionError("offline_forbids_remote_coordinator")
+        # Permission to route remotely does not authorize sending private
+        # metadata. Decide again per destination, including failover.
+        use_catalog = provider.local is True or getattr(cfg, "decision_share_reference_metadata", False) is True
+        references = decision_catalog.candidates(cfg, questions, task) if use_catalog else {
+            "algorithms": [], "kernels": [], "catalog_sha256": None, "issues": [],
+            "scope": "Owner reference metadata withheld.",
+        }
         route_state = {"task": task, "question_specs": questions, "providers": eligible,
                        "reference_candidates": references,
                        "original_state_supplied_to_answer_provider": True,
@@ -241,7 +246,7 @@ def coordinate(cfg: Any, state: Any, questions: dict, *, task: str, local_only: 
         if reply.get("model") != provider.model:
             raise d.DecisionError("response_model_mismatch")
         answers = d.validate_answers(routing_questions, reply, provider.capabilities)
-        if decision_catalog.candidates(cfg, questions, task)["catalog_sha256"] != references["catalog_sha256"]:
+        if use_catalog and decision_catalog.candidates(cfg, questions, task)["catalog_sha256"] != references["catalog_sha256"]:
             raise d.DecisionError("reference_catalog_changed_during_routing")
         picked = answers["route"]["choice"]
         assessment = route_assessment(answers, policy)
