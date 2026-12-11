@@ -255,8 +255,49 @@ def test_macos_disconnection_can_be_observed_without_any_external_probe(monkeypa
     assert c.connectivity(allow_probe=False) == {"state": "offline", "basis": "os_no_network_information"}
 
 
-def test_router_returns_kernel_and_pattern_choices_bound_to_catalog(monkeypatch):
+@pytest.mark.parametrize("setting", [False, "true", 1])
+def test_metadata_is_private_across_remote_failure_and_local_fallback(monkeypatch, setting):
     cfg, providers = fixture(monkeypatch)
+    cfg.decision_share_reference_metadata = setting
+    providers["jev"].failure = "provider_unavailable"
+    monkeypatch.setattr(c, "connectivity", lambda **kw: {"state": "offline" if kw["allow_probe"] else "unknown"})
+    refs = {"kernels": [], "algorithms": [{"id": "X99", "description": "PRIVATE_TITLE",
+            "status": "proposed", "evidence": "PRIVATE_PROVENANCE"}],
+            "catalog_sha256": "PRIVATE_HASH", "issues": [], "scope": "fixture"}
+    monkeypatch.setattr(c.decision_catalog, "candidates", lambda *a: refs)
+    reply = d.decision_decide("state", QUESTION, local_only=False, cfg=cfg)
+    assert json.loads(reply)["ok"]
+    remote = json.dumps(providers["jev"].calls)
+    assert "PRIVATE_" not in remote and "X99" not in remote
+    assert "algorithms" not in providers["jev"].calls[0][1]
+    assert "PRIVATE_TITLE" in json.dumps(providers["clef-flash"].calls[0])
+    assert "PRIVATE_" not in reply and "X99" not in reply
+    routing = json.loads(reply)["routing"]
+    assert set(routing["answers"]) == {"route", "fit"}
+    assert "route_request_sha256" not in routing
+
+
+@pytest.mark.parametrize("share", [False, True])
+def test_deferred_local_route_preserves_validation_without_disclosing_references(monkeypatch, share):
+    cfg, providers = fixture(monkeypatch, decision_share_reference_metadata=share)
+    providers["clef-flash"].probability = 0.7
+    monkeypatch.setattr(c, "connectivity", lambda **kw: {"state": "offline"})
+    refs = {"kernels": [{"id": "sample", "description": "Fixture", "status": "active", "evidence": "test"}],
+            "algorithms": [], "catalog_sha256": "fixture", "issues": [], "scope": "fixture"}
+    monkeypatch.setattr(c.decision_catalog, "candidates", lambda *a: refs)
+    args = {"state": "state", "questions": QUESTION, "task": "review", "local_only": True}
+    result = json.loads(d.decision_decide(cfg=cfg, **args))
+    assert c.validate_deferred_result(result, args, cfg)["route_probability"] == 0.7
+    routing = result["routing"]
+    assert "kernels" in providers["clef-flash"].calls[0][1]
+    assert ("kernels" in routing["answers"]) is share
+    assert ("route_request_sha256" in routing) is share
+    assert ("item_0" in json.dumps(result)) is share
+    assert ("recommendations" in routing) is share
+
+
+def test_router_returns_kernel_and_pattern_choices_bound_to_catalog(monkeypatch):
+    cfg, providers = fixture(monkeypatch, decision_share_reference_metadata=True)
     references = {"kernels": [{"id": "review", "description": "Review parser", "status": "active", "evidence": "Declared only"}],
                   "algorithms": [{"id": "A1", "description": "Parser invariants", "status": "proposed", "evidence": "Research only"}],
                   "catalog_sha256": "current", "issues": [], "scope": "fixture"}
@@ -271,7 +312,7 @@ def test_router_returns_kernel_and_pattern_choices_bound_to_catalog(monkeypatch)
 
 
 def test_catalog_change_during_routing_prevents_consuming_stale_selection(monkeypatch):
-    cfg, providers = fixture(monkeypatch)
+    cfg, providers = fixture(monkeypatch, decision_share_reference_metadata=True)
     revisions = iter(["first", "changed"])
     monkeypatch.setattr(c.decision_catalog, "candidates", lambda *a: {
         "kernels": [], "algorithms": [], "catalog_sha256": next(revisions), "issues": [], "scope": "fixture"})

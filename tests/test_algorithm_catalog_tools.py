@@ -23,6 +23,15 @@ def _owner_catalog(text="# My catalog\n\n### A1. Exact boundary\nStatus: propose
     return path
 
 
+def test_generated_compatibility_view_refuses_even_a_hash_bound_edit():
+    path = _owner_catalog("# Generated ALGO CLI compatibility view\n\n### A1. Sample\n")
+    original = path.read_bytes()
+    digest = json.loads(catalog.algorithm_catalog_read())["sha256"]
+    result = catalog.algorithm_catalog_edit(digest, "Sample", "Changed")
+    assert result.startswith("Error:") and "canonical library" in result
+    assert path.read_bytes() == original
+
+
 def test_paged_owner_catalog_read_is_lossless_and_hash_bound():
     text = "# Owner\n" + "\N{GREEK SMALL LETTER ALPHA}" * 61 + "\nStatus: proposed\n"
     path = _owner_catalog(text)

@@ -1,5 +1,53 @@
 # Lessons Learned
 
+## 2026-12-11: Keep reference metadata separate from routing permission
+
+Remote routing could include catalog candidates, and a local decision could
+forward recommendations through model tools and checkpoint details. Check
+the destination on each attempt, including fallback. Only an explicit boolean
+`decision_share_reference_metadata: true` permits sharing reference metadata
+with a remote coordinator or in model-visible routing results. This setting
+does not authorize a remote request or protect text supplied by the caller.
+
+Title ranking also missed exact IDs, and hash-checked edits could overwrite
+generated views. Match whole IDs after eligibility checks and reject edits to
+generated views even with a current hash. Keep tests for near matches,
+ineligible records, and remote failure followed by local fallback.
+
+Review follow-up: removing recommendations did not remove the underlying
+reference votes or the digest of the catalog-bearing routing request. A
+checkpoint created before sharing was revoked also retained the old prompt
+and diagnostic payload. Limit model-visible routing judgments to route and
+fit by default, and check sharing again when serving cached results. Preserve
+the caller's actual answers, even when a question is named `algorithms`.
+This cannot retract a previously delivered response. Match literal kernel
+names before their individual words so a shorter ID cannot take precedence.
+
+Local verification: `python -m pytest -q tests/test_algorithm_catalog_tools.py
+tests/test_decision_catalog.py tests/test_decision_checkpoints.py
+tests/test_decision_coordinator.py` passed all 166 tests after seven failing
+regression cases reproduced these issues on the initial review head.
+Provider fixtures do not establish live inference or hosted qualification.
+
+### Pre-push dependency checks
+
+The locked audit environment still resolved filelock 4.2.4. Refreshing just
+that lock entry to 4.5.1 cleared the frozen requirements audit; the eight
+supply-chain tests passed. Keep audit tools outside the Python 3.10 dev set.
+
+The website lock included affected cross-spawn, terser, minimatch, glob and
+ws versions. Update the vendored adapter's exact glob dependency and its
+consumer test together. Check both minimatch 11 consumers and both ws
+consumers; a top-level update alone can leave nested versions unchanged.
+The local lock-only npm audit reported zero vulnerabilities. Keep install,
+build and behavior tests separate from dependency audits.
+
+The gateway's Go 1.26.11 standard library also failed `govulncheck ./...`
+(GO-2026-7049, GO-2026-7051, GO-2026-7052). The same scanner reported no
+vulnerabilities with Go 1.26.12. Move the module, CI toolchain and pin
+assertions together; retest with the pinned toolchain and regenerate local
+qualification rather than treating an isolated override as the fix.
+
 ## 2026-11-07: Review Partial Handoffs At Every Exit
 
 **Confirmed issues (PR #96):** A signed Agent Block that exhausted its work

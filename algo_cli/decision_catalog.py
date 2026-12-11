@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Any
 
 from . import config, decision_layer as d, harness, pattern_catalog
@@ -11,12 +12,29 @@ from .retrieval_algorithms import BM25Index, lexical_tokens
 
 
 MAX_CANDIDATES = 5
+_ID_TOKEN = re.compile(r"\w+(?:[-.]\w+)*")
 
 
 def _rank(rows: list[dict], query: str) -> list[dict]:
+    # Resolve whole stable IDs among already eligible records. Keep the
+    # caller's order and fill remaining slots from the usual lexical rank.
+    by_id = {row["id"].casefold(): row for row in rows}
+    # Manifests also allow literal kernel names with spaces and punctuation.
+    # Only those names need alternatives; pattern catalogs use the fast path.
+    names = sorted((key for key in by_id if key and not _ID_TOKEN.fullmatch(key)), key=len, reverse=True)
+    token = _ID_TOKEN
+    if names:
+        literals = "|".join(map(re.escape, names))
+        token = re.compile(rf"(?<!\w)(?:{literals})(?!\w|[-.]\w)|{_ID_TOKEN.pattern}")
+    tokens = token.findall(query.casefold())
+    exact = dict.fromkeys(token for token in tokens if token in by_id)
+    matches = [by_id[token] for token in exact][:MAX_CANDIDATES]
+    if len(matches) == MAX_CANDIDATES:
+        return matches
     scores = BM25Index([row["description"] for row in rows]).scores(lexical_tokens(query))
     ranked = sorted(zip(scores, rows), key=lambda pair: -pair[0])
-    return [row for score, row in ranked[:MAX_CANDIDATES] if score > 0]
+    matches.extend(row for score, row in ranked if score > 0 and row["id"].casefold() not in exact)
+    return matches[:MAX_CANDIDATES]
 
 
 def candidates(cfg: Any, questions: dict, task: str) -> dict:

@@ -169,6 +169,9 @@ def algorithm_catalog_edit(expected_sha256: str, old_text: str, new_text: str) -
             if _digest(before) != expected_sha256:
                 return "Error: catalog changed since the read; reread and review the edit. No write performed."
             text = before.decode("utf-8", errors="strict")
+            if text.lstrip("\ufeff \t\r\n").startswith("# Generated ALGO CLI compatibility view"):
+                return ("Error: generated compatibility view is read-only. Edit the canonical library "
+                        "topic and run algo-library build and algo-library validate. No write performed.")
             first = text.find(old_text)
             if first < 0 or text.find(old_text, first + 1) >= 0:
                 return "Error: catalog anchor must occur exactly once. No write performed."
