@@ -134,7 +134,7 @@ class TaskCheckpoints:
         self.review = bool(_REVIEW_RE.search(task))
         self.pending: Future | None = None
         self.executor: CheckpointWorker | None = None
-        self.context = ""
+        self._context = self._context_without_references = ""
         self.count = self.observations = self.last_observations = 0
         self.failed = False
         self.evidence: deque[dict] = deque(maxlen=3)
@@ -148,6 +148,11 @@ class TaskCheckpoints:
         self.initial_wait = 5.0
         self.pending_notified = False
         self.submitted_observations = 0
+
+    @property
+    def context(self) -> str:
+        # Recheck at delivery, including while another checkpoint is pending.
+        return self._context if decisions.share_reference_metadata(self.cfg) else self._context_without_references
 
     def observe(self, message: dict, args: dict | None = None) -> None:
         if not self.enabled or message.get("role") != "tool" or message.get("name") not in _EVIDENCE_TOOLS:
@@ -359,7 +364,11 @@ class TaskCheckpoints:
             packet = {"phase": self.phase, "ok": False, "error": "checkpoint_context_exceeds_budget",
                       "main_model_instruction": "Report the checkpoint limit; retain host review and executable verification."}
             body = decisions.encoded(packet)
-        self.context = "\n\n## Runtime-owned decision checkpoint\n" + body.decode()
+        prefix = "\n\n## Runtime-owned decision checkpoint\n"
+        self._context = self._context_without_references = prefix + body.decode()
+        if packet.get("recommendations") or packet.get("reference_catalog_sha256") is not None:
+            withheld = {**packet, "recommendations": {}, "reference_catalog_sha256": None}
+            self._context_without_references = prefix + decisions.encoded(withheld).decode()
         self.failed = not packet.get("coordinator_completed", False)
         self._record_receipt({"phase": self.phase, "ok": packet["ok"], "error": packet["error"],
                               "status": packet.get("status", "failed"),

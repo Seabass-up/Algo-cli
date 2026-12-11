@@ -218,7 +218,7 @@ def coordinate(cfg: Any, state: Any, questions: dict, *, task: str, local_only: 
             raise d.DecisionError("offline_forbids_remote_coordinator")
         # Permission to route remotely does not authorize sending private
         # metadata. Decide again per destination, including failover.
-        use_catalog = provider.local is True or getattr(cfg, "decision_share_reference_metadata", False) is True
+        use_catalog = provider.local is True or d.share_reference_metadata(cfg)
         references = decision_catalog.candidates(cfg, questions, task) if use_catalog else {
             "algorithms": [], "kernels": [], "catalog_sha256": None, "issues": [],
             "scope": "Owner reference metadata withheld.",

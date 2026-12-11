@@ -596,6 +596,11 @@ def decision_status(provider: str | None = None, cfg: Any = None, checkpoint: in
         receipt = getattr(cfg, "_decision_checkpoint_details", {}).get(checkpoint)
         if receipt is None:
             return encoded({"ok": False, "error": "checkpoint_not_available"}).decode()
+        # Permission may have changed since this diagnostic was recorded.
+        if not share_reference_metadata(cfg):
+            routing = model_visible_routing(cfg, receipt.get("routing_details", {}))
+            receipt = {**receipt, "routing_details": routing, "routing_judgments": routing.get("answers", {}),
+                       "recommendations": {}, "reference_catalog": None}
         return encoded({"ok": True, "checkpoint": checkpoint, "receipt": receipt,
                         "advisory_only": True, "action_authority": False}).decode()
     names = [provider] if provider is not None else list(dict.fromkeys([
@@ -725,11 +730,22 @@ def decide(cfg: Any, state: Any, questions: dict[str, Any], *, provider: str | N
                 "next": "Use the main model or fix the explicit provider configuration; no action was authorized."}
 
 
+def share_reference_metadata(cfg: Any) -> bool:
+    return getattr(cfg, "decision_share_reference_metadata", False) is True
+
+
 def model_visible_routing(cfg: Any, routing: dict) -> dict:
     # A local decision is not evidence that the conversational model is local.
-    if getattr(cfg, "decision_share_reference_metadata", False) is True:
+    if share_reference_metadata(cfg):
         return routing
-    return {k: v for k, v in routing.items() if k not in {"recommendations", "reference_catalog"}}
+    # The route hash covers the catalog, and item probabilities reveal match
+    # counts. Keep only provider selection and fit, including on abstention.
+    hidden = {"recommendations", "reference_catalog", "route_request_sha256", "answers"}
+    visible = {k: v for k, v in routing.items() if k not in hidden}
+    answers = routing.get("answers")
+    if isinstance(answers, dict):
+        visible["answers"] = {k: v for k, v in answers.items() if k in {"route", "fit"}}
+    return visible
 
 
 def decision_decide(state: str | dict | list, questions: dict, provider: str | None = None, task: str = "",

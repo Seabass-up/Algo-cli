@@ -14,9 +14,19 @@ generated views. Match whole IDs after eligibility checks and reject edits to
 generated views even with a current hash. Keep tests for near matches,
 ineligible records, and remote failure followed by local fallback.
 
+Review follow-up: removing recommendations did not remove the underlying
+reference votes or the digest of the catalog-bearing routing request. A
+checkpoint created before sharing was revoked also retained the old prompt
+and diagnostic payload. Limit model-visible routing judgments to route and
+fit by default, and check sharing again when serving cached results. Preserve
+the caller's actual answers, even when a question is named `algorithms`.
+This cannot retract a previously delivered response. Match literal kernel
+names before their individual words so a shorter ID cannot take precedence.
+
 Local verification: `python -m pytest -q tests/test_algorithm_catalog_tools.py
 tests/test_decision_catalog.py tests/test_decision_checkpoints.py
-tests/test_decision_coordinator.py` passed 162 tests using synthetic data.
+tests/test_decision_coordinator.py` passed all 166 tests after seven failing
+regression cases reproduced these issues on the initial review head.
 Provider fixtures do not establish live inference or hosted qualification.
 
 ### Pre-push dependency checks

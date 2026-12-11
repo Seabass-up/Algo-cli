@@ -365,12 +365,33 @@ def test_secret_or_non_source_read_is_not_automatically_forwarded(monkeypatch):
 def test_local_reference_metadata_never_enters_prompt_or_model_diagnostics(monkeypatch):
     cfg, controller, _ = setup(monkeypatch)
     controller._finish({"ok": True, "routing": {
+        "answers": {"kernels": {"choice": "PRIVATE_SLOT"}},
+        "route_request_sha256": "PRIVATE_DIGEST",
         "reference_catalog": {"catalog_sha256": "PRIVATE_HASH"},
         "recommendations": {"algorithms": {"selected": {"id": "PRIVATE_ID"}}},
     }}, False)
     assert "PRIVATE_" not in controller.context
     detail = decisions.decision_status(cfg=cfg, checkpoint=controller.count)
     assert json.loads(detail)["ok"] and "PRIVATE_" not in detail
+    controller.close()
+
+
+def test_revoking_sharing_filters_existing_prompt_and_diagnostics(monkeypatch):
+    cfg, controller, _ = setup(monkeypatch, decision_share_reference_metadata=True)
+    controller._finish({"ok": True, "answers": {"algorithms": {"choice": "user_answer"}}, "routing": {
+        "answers": {"fit": {"noul": 0.93}, "algorithms": {"choice": "PRIVATE_SLOT"}},
+        "reference_catalog": {"catalog_sha256": "PRIVATE_HASH"},
+        "route_request_sha256": "PRIVATE_DIGEST",
+        "recommendations": {"algorithms": {"selected": {"id": "PRIVATE_ID"}}},
+    }}, False)
+    assert "PRIVATE_ID" in controller.context_for_request()
+    assert "PRIVATE_SLOT" in decisions.decision_status(cfg=cfg, checkpoint=0)
+    cfg.decision_share_reference_metadata = False
+    context = controller.context_for_request()
+    detail = decisions.decision_status(cfg=cfg, checkpoint=0)
+    assert "PRIVATE_" not in context + detail
+    assert "user_answer" in context and "user_answer" in detail
+    assert json.loads(detail)["receipt"]["routing_judgments"] == {"fit": {"noul": 0.93}}
     controller.close()
 
 

@@ -48,6 +48,14 @@ def test_exact_ids_precede_titles_without_reviving_retired_or_excluded_rows(monk
     assert not ids("T41 T42 XQ7 Q71")
 
 
+def test_full_kernel_names_take_precedence_over_their_parts():
+    rows = [{"id": key, "description": "unrelated"} for key in
+            ("review", "review code", "ops", "ops:v1", "ops:v10")]
+    picks = catalog._rank(rows, "Use OPS:v1, Review Code, ops:v1")
+    assert [row["id"] for row in picks] == ["ops:v1", "review code"]
+    assert not catalog._rank(rows, "xreview codebase")
+
+
 def test_catalog_errors_and_empty_public_template_do_not_invent_algorithms(monkeypatch, tmp_path):
     monkeypatch.setattr(catalog.config, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(catalog.manifest, "list_kernels", lambda: [])

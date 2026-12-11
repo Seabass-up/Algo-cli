@@ -12,13 +12,21 @@ from .retrieval_algorithms import BM25Index, lexical_tokens
 
 
 MAX_CANDIDATES = 5
+_ID_TOKEN = re.compile(r"\w+(?:[-.]\w+)*")
 
 
 def _rank(rows: list[dict], query: str) -> list[dict]:
     # Resolve whole stable IDs among already eligible records. Keep the
     # caller's order and fill remaining slots from the usual lexical rank.
     by_id = {row["id"].casefold(): row for row in rows}
-    tokens = re.findall(r"\w+(?:[-.]\w+)*", query.casefold())
+    # Manifests also allow literal kernel names with spaces and punctuation.
+    # Only those names need alternatives; pattern catalogs use the fast path.
+    names = sorted((key for key in by_id if key and not _ID_TOKEN.fullmatch(key)), key=len, reverse=True)
+    token = _ID_TOKEN
+    if names:
+        literals = "|".join(map(re.escape, names))
+        token = re.compile(rf"(?<!\w)(?:{literals})(?!\w|[-.]\w)|{_ID_TOKEN.pattern}")
+    tokens = token.findall(query.casefold())
     exact = dict.fromkeys(token for token in tokens if token in by_id)
     matches = [by_id[token] for token in exact][:MAX_CANDIDATES]
     if len(matches) == MAX_CANDIDATES:

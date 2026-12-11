@@ -4727,6 +4727,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:5fbcc501ac24c3562c6bd9a5340043b499440e6a524a7cdc133accd91ced0ad7",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:73f34f6ee056f9c66eb3f5c03a823a87b82abce0d9defdabd726dff14a127e18",
+          "timestamp": "2026-12-11T23:44:08Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:c1c229e56adba0cd4138f88b9149e189acb2f32a893f1a48003faece6b460cca",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8001,6 +8010,24 @@
           "timestamp": "2026-12-11T23:14:24Z",
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:5fbcc501ac24c3562c6bd9a5340043b499440e6a524a7cdc133accd91ced0ad7",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:73f34f6ee056f9c66eb3f5c03a823a87b82abce0d9defdabd726dff14a127e18",
+          "timestamp": "2026-12-11T23:44:08Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:c1c229e56adba0cd4138f88b9149e189acb2f32a893f1a48003faece6b460cca",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:7b5e69f430d18ced018a86f149567365c8ff184cb3ba7c7a7dcd208331ea2e41",
+          "timestamp": "2026-12-11T23:44:08Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:517646dec847b94675030e4e26ba45a757202422b49dc1ef0b8874b0fe3ed303",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]

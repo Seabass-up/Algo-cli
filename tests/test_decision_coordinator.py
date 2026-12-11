@@ -272,6 +272,28 @@ def test_metadata_is_private_across_remote_failure_and_local_fallback(monkeypatc
     assert "algorithms" not in providers["jev"].calls[0][1]
     assert "PRIVATE_TITLE" in json.dumps(providers["clef-flash"].calls[0])
     assert "PRIVATE_" not in reply and "X99" not in reply
+    routing = json.loads(reply)["routing"]
+    assert set(routing["answers"]) == {"route", "fit"}
+    assert "route_request_sha256" not in routing
+
+
+@pytest.mark.parametrize("share", [False, True])
+def test_deferred_local_route_preserves_validation_without_disclosing_references(monkeypatch, share):
+    cfg, providers = fixture(monkeypatch, decision_share_reference_metadata=share)
+    providers["clef-flash"].probability = 0.7
+    monkeypatch.setattr(c, "connectivity", lambda **kw: {"state": "offline"})
+    refs = {"kernels": [{"id": "sample", "description": "Fixture", "status": "active", "evidence": "test"}],
+            "algorithms": [], "catalog_sha256": "fixture", "issues": [], "scope": "fixture"}
+    monkeypatch.setattr(c.decision_catalog, "candidates", lambda *a: refs)
+    args = {"state": "state", "questions": QUESTION, "task": "review", "local_only": True}
+    result = json.loads(d.decision_decide(cfg=cfg, **args))
+    assert c.validate_deferred_result(result, args, cfg)["route_probability"] == 0.7
+    routing = result["routing"]
+    assert "kernels" in providers["clef-flash"].calls[0][1]
+    assert ("kernels" in routing["answers"]) is share
+    assert ("route_request_sha256" in routing) is share
+    assert ("item_0" in json.dumps(result)) is share
+    assert ("recommendations" in routing) is share
 
 
 def test_router_returns_kernel_and_pattern_choices_bound_to_catalog(monkeypatch):
