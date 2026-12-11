@@ -4718,6 +4718,15 @@
           "result": "9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "Catalog and decision routing repairs; frozen source sha256:4ec72ab2ff8a97c4f7e5a08cebf1ead0e4176bac10d616a9edd1b578f3f695c9",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:9d295c8ed2165b4522cde76df3e9de1e6f3ea2ba29040dd8469bba53e72035d8",
+          "timestamp": "2026-12-11T23:14:24Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:5fbcc501ac24c3562c6bd9a5340043b499440e6a524a7cdc133accd91ced0ad7",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -7983,6 +7992,15 @@
           "timestamp": "2026-12-11T22:59:31Z",
           "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
           "scope": "Catalog and decision routing repairs; frozen source sha256:d80e50f5556932f965fd967cdbc985d5532a8717a6b6456522aec0299e79b92f",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:9d295c8ed2165b4522cde76df3e9de1e6f3ea2ba29040dd8469bba53e72035d8",
+          "timestamp": "2026-12-11T23:14:24Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:5fbcc501ac24c3562c6bd9a5340043b499440e6a524a7cdc133accd91ced0ad7",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]

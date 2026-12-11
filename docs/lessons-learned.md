@@ -32,6 +32,12 @@ consumers; a top-level update alone can leave nested versions unchanged.
 The local lock-only npm audit reported zero vulnerabilities. Keep install,
 build and behavior tests separate from dependency audits.
 
+The gateway's Go 1.26.11 standard library also failed `govulncheck ./...`
+(GO-2026-7049, GO-2026-7051, GO-2026-7052). The same scanner reported no
+vulnerabilities with Go 1.26.12. Move the module, CI toolchain and pin
+assertions together; retest with the pinned toolchain and regenerate local
+qualification rather than treating an isolated override as the fix.
+
 ## 2026-11-07: Review Partial Handoffs At Every Exit
 
 **Confirmed issues (PR #96):** A signed Agent Block that exhausted its work

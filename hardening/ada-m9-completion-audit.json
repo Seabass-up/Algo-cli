@@ -1,27 +1,27 @@
 {
   "audit_id": "arthur-m9-completion-v1",
-  "audited_at": "2026-12-11T22:59:31Z",
+  "audited_at": "2026-12-11T23:14:24Z",
   "base_commit": "20bb8790ba548866fc88b0a0d976d6600fa84a5e",
   "contract_digest": "sha256:9d9fa4022f48a2f9245e016493334cceca2c9f849e79a5ad63912a4933f8068c",
   "freeze_id": "algo-cli-hardening-2026-07-18",
-  "ledger_digest": "sha256:8e90a58a3c9deb8c858e083af4bbb6a0cf57721e70933196dff054c3f2501da5",
+  "ledger_digest": "sha256:6373acb2a31fc968ffc5b8620ab7e5ff77f2105a7828375028091fbb66578f5c",
   "ledger_status": "lifted",
   "limitations": "This deterministic audit proves contract and evidence completeness only. It does not independently authenticate external services, runner images, signing identities, TCC state, browser containment, or benchmark truth.",
   "local_artifact_currency": {
     "m8": {
       "artifact": "hardening/grace-m8-local-qualification.json",
       "ledger_requirement": "HARD-080",
-      "ledger_timestamp": "2026-12-11T22:59:31Z",
+      "ledger_timestamp": "2026-12-11T23:14:24Z",
       "public_claim_eligible": false,
-      "raw_sha256": "sha256:7d30d31d10238dca844590378e3942de2178bb1b20653f2d4cb9282cdc7bce0e",
+      "raw_sha256": "sha256:9d295c8ed2165b4522cde76df3e9de1e6f3ea2ba29040dd8469bba53e72035d8",
       "status": "blocked"
     },
     "m8_efficiency": {
       "artifact": "hardening/grace-m8-local-qualification.json",
       "ledger_requirement": "HARD-081",
-      "ledger_timestamp": "2026-12-11T22:59:31Z",
+      "ledger_timestamp": "2026-12-11T23:14:24Z",
       "public_claim_eligible": false,
-      "raw_sha256": "sha256:7d30d31d10238dca844590378e3942de2178bb1b20653f2d4cb9282cdc7bce0e",
+      "raw_sha256": "sha256:9d295c8ed2165b4522cde76df3e9de1e6f3ea2ba29040dd8469bba53e72035d8",
       "status": "blocked"
     },
     "nathan": {
@@ -811,10 +811,10 @@
     },
     {
       "audit_status": "blocked",
-      "evidence_count": 234,
+      "evidence_count": 235,
       "external_authoritative_evidence": false,
       "id": "HARD-080",
-      "latest_timestamp": "2026-12-11T22:59:31Z",
+      "latest_timestamp": "2026-12-11T23:14:24Z",
       "ledger_status": "in_progress",
       "milestone": "M8",
       "missing_evidence_kinds": [
@@ -834,10 +834,10 @@
     },
     {
       "audit_status": "blocked",
-      "evidence_count": 362,
+      "evidence_count": 363,
       "external_authoritative_evidence": false,
       "id": "HARD-081",
-      "latest_timestamp": "2026-12-11T22:59:31Z",
+      "latest_timestamp": "2026-12-11T23:14:24Z",
       "ledger_status": "in_progress",
       "milestone": "M8",
       "missing_evidence_kinds": [
