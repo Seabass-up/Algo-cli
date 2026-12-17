@@ -1,5 +1,19 @@
 # Lessons Learned
 
+## 2026-12-16: Qualify the actual public predecessor
+
+The source still identified itself as the published 0.20.4, while the
+upgrade fixture used 0.20.1. Prepare 0.20.5, bind the draft checks to that
+version, and use the downloaded 0.20.4 wheel after comparing its size and
+SHA-256 with PyPI and the immutable GitHub asset. Keep the prior tag rejected.
+The mismatch test now checks the pinned baseline instead of a stale literal.
+Local pytest on draft capture, release authority and upgrade smoke tests:
+277 passed. Public update availability still requires registry verification.
+
+Use a fresh runner output directory for each reproducible build. The source
+binding step rejected a previous run's output directory; rerunning both
+builds in an empty runner passed without weakening the guard.
+
 ## 2026-12-16: Bind image transport and task limits to the actual request
 
 The vision tool checked a model suffix but could still use a remote host.

@@ -4,12 +4,19 @@ description: How Algo CLI discovers, stores, and sends local context.
 status: active
 updated: 2026-10-09
 last_reviewed: 2026-10-09
-runtime_version: "Algo CLI v0.20.4 development"
+runtime_version: "Algo CLI v0.20.5 development"
 verification_status: "local repair candidate; release qualification pending"
 tags: [privacy, harness, cloud, context, consent]
 ---
 
 # Privacy and local context
+
+Model-initiated image analysis requires a loopback Ollama endpoint and a
+non-cloud model name. It does not follow redirects or use environment proxies.
+Only use a trusted local service: the CLI cannot verify what an arbitrary
+local model alias or forwarding service does internally. To send an image to
+a cloud vision model, use `/vision --allow-cloud --model MODEL IMAGE` directly.
+The opt-in applies only to that request.
 
 Algo CLI starts with repository-provided documentation, skills, and files that the user creates under `~/.algo_cli`. It does not index other agent stores by default.
 

@@ -4763,6 +4763,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "Protected search dependency and Python 3.10 compatibility; frozen source sha256:d809c82c489b9cd20de7758b3edc3c9094334638b3d23c3680bbacabf54534ca",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:cde2f9a5440217245809921a237541e093c42ffe57b421a724275c4c53ad183f",
+          "timestamp": "2026-12-17T01:05:53Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Core 0.20.5 version and upgrade baseline; frozen source sha256:4f39bf9694f8f66a293eb16c005b5fb9256247d9066a3bb9169b12e9f7329e33",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8109,6 +8118,24 @@
           "timestamp": "2026-12-17T01:00:38Z",
           "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
           "scope": "Protected search dependency and Python 3.10 compatibility; frozen source sha256:590749e6d0dfbbe82b039931e77389b5286108591294c06a6074c76513c1c1dd",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:cde2f9a5440217245809921a237541e093c42ffe57b421a724275c4c53ad183f",
+          "timestamp": "2026-12-17T01:05:53Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Core 0.20.5 version and upgrade baseline; frozen source sha256:4f39bf9694f8f66a293eb16c005b5fb9256247d9066a3bb9169b12e9f7329e33",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:adb131ebcb6279aea285d1dcc1bc49b1c32f2f2783a7982dfc481c4c37e4b21f",
+          "timestamp": "2026-12-17T01:05:53Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Core 0.20.5 version and upgrade baseline; frozen source sha256:590749e6d0dfbbe82b039931e77389b5286108591294c06a6074c76513c1c1dd",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
