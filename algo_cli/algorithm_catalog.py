@@ -14,6 +14,7 @@ from .pattern_catalog import MAX_CATALOG_BYTES
 MAX_PAGE_CHARS = 32_000
 MAX_EDIT_BYTES = 64_000
 _REFERENCE_ID = "algo-cli:algorithm:ALGO.md"
+_GENERATED = "# Generated ALGO CLI compatibility view"
 
 
 def _digest(payload: bytes) -> str:
@@ -116,11 +117,13 @@ def algorithm_catalog_read(offset: int = 0, limit: int = 16_000) -> str:
         return "Error: live catalog could not be read safely; no fallback was used."
     from .nathan_runtime import TOOL_RESULT_CONTENT_LIMIT
 
+    generated = text.lstrip("\ufeff \t\r\n").startswith(_GENERATED)
     page = {
         "ok": True, "resource": "owner_algorithm_catalog", "path": str(config.CONFIG_DIR / "ALGO.md"),
         "sha256": _digest(payload), "offset": offset,
         "total_chars": len(text), "total_bytes": len(payload),
         "action_authority": False,
+        "generated_view": generated, "read_only": generated,
     }
 
     def serialize(end: int) -> str:
@@ -169,6 +172,9 @@ def algorithm_catalog_edit(expected_sha256: str, old_text: str, new_text: str) -
             if _digest(before) != expected_sha256:
                 return "Error: catalog changed since the read; reread and review the edit. No write performed."
             text = before.decode("utf-8", errors="strict")
+            if text.lstrip("\ufeff \t\r\n").startswith(_GENERATED):
+                return ("Error: generated compatibility view is read-only. Edit the canonical library "
+                        "topic and run algo-library build and algo-library validate. No write performed.")
             first = text.find(old_text)
             if first < 0 or text.find(old_text, first + 1) >= 0:
                 return "Error: catalog anchor must occur exactly once. No write performed."

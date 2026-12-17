@@ -48,7 +48,7 @@ SLASH_COMMANDS: list[tuple[str, str]] = [
     ("/policy", "Toggle or inspect algorithmic tool policy enforcement"),
     ("/reflex", "Toggle reflex self-heal loop (v0.1, default off)"),
     ("/reason", "Reasoning engine: /reason status|guide|react|reflexion|tot|got|mcts|qcr|neuro_symbolic"),
-    ("/thinking", "Thinking display/effort: /thinking [on|off|status|efforts|effort [MODEL] LEVEL]"),
+    ("/thinking", "Thinking: /thinking [on|off|display on|display off|status|efforts|effort [MODEL] LEVEL]"),
     ("/verify", "Set/toggle claim-grounding verify mode: /verify [on|off|status]"),
     ("/keepalive", "Show or set model keep-alive"),
     ("/perf", "Show recent latency metrics"),
@@ -562,7 +562,34 @@ def handle_command(
     elif command == "/thinking":
         thinking_args = arg.strip().split()
         sub = thinking_args[0].lower() if thinking_args else "status"
-        if sub in {"efforts", "models"}:
+        if sub == "display":
+            if len(thinking_args) != 2 or thinking_args[1].lower() not in ("on", "off"):
+                m.show_error("Usage: /thinking display on|off")
+                return True, client
+            cfg.thinking_display = thinking_args[1].lower() == "on"
+            cfg.save()
+            m.show_info(f"Thinking display: {'ON' if cfg.thinking_display else 'OFF'}")
+        elif (m._model_info_module.is_flash_cloud(cfg.model)
+              and sub in ("effort", "efforts", "models", "status", "on", "off")):
+            info = m._model_info_module.resolve_model_info(cfg, client)
+            levels = ("auto", "off", *info.get("thinking_levels", []))
+            if sub in ("on", "off") or (sub == "effort" and len(thinking_args) > 1):
+                if sub == "effort" and (len(thinking_args) > 3 or
+                        (len(thinking_args) == 3 and thinking_args[1] != cfg.model)):
+                    m.show_error("Set the active Ollama model's effort with /thinking effort LEVEL.")
+                    return True, client
+                effort = ("auto" if sub == "on" else thinking_args[-1].lower())
+                if effort not in levels:
+                    m.show_error("Supported thinking settings: " + ", ".join(levels))
+                    return True, client
+                cfg.ollama_reasoning_efforts[cfg.model] = effort
+                if effort != "off":
+                    cfg.show_thinking = True
+                cfg.save()
+            effort = cfg.ollama_reasoning_efforts.get(cfg.model, "auto") if cfg.show_thinking else "off"
+            m.show_info(f"{cfg.model}: effort {effort}; display {'on' if cfg.thinking_display else 'off'}; "
+                        f"supported: {', '.join(levels)}")
+        elif sub in {"efforts", "models"}:
             for model in dict.fromkeys((cfg.model, "gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna")):
                 if not m.chatgpt_client.is_codex_subscription_model(model):
                     continue
@@ -1246,7 +1273,7 @@ def handle_command(
     elif command == "/embed":
         m.handle_embed_command(arg, cfg, client)
     elif command == "/vision":
-        m.handle_vision_command(arg, cfg, client)
+        m.handle_vision_command(arg, cfg, client, user_initiated=user_initiated)
     elif command == "/pdf":
         m.handle_pdf_command(arg, cfg)
     elif command == "/theme":

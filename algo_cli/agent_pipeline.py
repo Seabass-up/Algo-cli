@@ -34,6 +34,7 @@ from . import task_router
 from . import samuel_policy as tool_policy
 from . import worktree_runtime
 from . import model_info as _model_info_module
+from . import model_profile
 from . import model_stream
 from . import tool_progress
 from . import nathan_provider_protocol
@@ -413,6 +414,19 @@ def run_agent_block(
             )
             return
         block_model = cfg.model
+    block_think: bool | str = cfg.show_thinking
+    block_options = _model_chat_options(block_model, cfg)
+    if (_model_info_module.is_flash_cloud(block_model)
+            and model_profile.resolved_model_provider(cfg, block_model) == "ollama"):
+        profile_cfg = copy.copy(cfg)
+        profile_cfg.model = block_model
+        profile_cfg.model_provider = "ollama"
+        budget = model_profile.flash_task_budget(task)
+        setattr(profile_cfg, "_flash_task_budget", budget)
+        info = _model_info_module.resolve_model_info(profile_cfg, block_client)
+        block_think = model_profile.flash_thinking(cfg, block_model, info, budget)
+        if cfg.model_adaptive and run_contract is None:
+            block_options["num_ctx"] = _model_info_module.effective_context_limits(profile_cfg, info)[0]
     policy_summary = tool_policy.format_policy_summary(policy)
     if block.requires_change:
         policy_summary += "; file edits: write_file only"
@@ -527,14 +541,11 @@ def run_agent_block(
         wrap_round = loop_state.round_number + 1
         loop_state.begin_model_round(wrap_round)
         try:
-            stream = block_client.chat(
-                model=block_model,
-                messages=messages,
-                tools=[],
-                stream=True,
-                think=cfg.show_thinking,
-                keep_alive=cfg.keep_alive,
-                options=_model_chat_options(block_model, cfg),
+            stream = model_stream.recover_model_stream(
+                lambda: model_stream.chat(
+                    block_client, model=block_model, messages=messages, tools=[], stream=True,
+                    think=block_think, keep_alive=cfg.keep_alive, options=block_options,
+                ), retries=False,
             )
             for chunk in stream:
                 _raise_if_team_cancelled(cfg)
@@ -545,7 +556,7 @@ def run_agent_block(
                 calls = get_attr(message, "tool_calls", None)
                 if thinking:
                     loop_state.record_model_event("reasoning")
-                    if cfg.show_thinking:
+                    if cfg.show_thinking and cfg.thinking_display:
                         show_thinking_text(thinking)
                 if content:
                     loop_state.record_model_event("content")
@@ -720,16 +731,17 @@ def run_agent_block(
             tool_calls: list[Any] = []
             stream = None
             try:
-                chat_options = _model_chat_options(block_model, cfg)
+                chat_options = dict(block_options)
                 if run_contract is None and routes_to_chatgpt(cfg, block_model):
                     chat_options["recover_partial_answer"] = True
                 stream = model_stream.recover_model_stream(
-                    lambda: block_client.chat(
+                    lambda: model_stream.chat(
+                        block_client,
                         model=block_model,
                         messages=request_messages,
                         tools=provider_tools(round_tools),
                         stream=True,
-                        think=cfg.show_thinking,
+                        think=block_think,
                         keep_alive=cfg.keep_alive,
                         options=chat_options,
                     ),
@@ -753,7 +765,8 @@ def run_agent_block(
                     if thinking:
                         loop_state.record_model_event("reasoning")
                         if cfg.show_thinking:
-                            show_thinking_text(thinking)
+                            if cfg.thinking_display:
+                                show_thinking_text(thinking)
                             thinking_text += thinking
                     if content:
                         loop_state.record_model_event("content")

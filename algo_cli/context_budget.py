@@ -312,7 +312,16 @@ def build_system_prompt(
         protected=external_memory_authority,
     )
     prompt = (identity_block + "\n\n" if identity_block else "") + current_catalog_system_prompt(cfg.system)
-    prompt += "\n\n## Algorithm Catalog\n" + catalog_guidance()
+    from .tool_context import wants_catalog
+
+    task = user_message or ""
+    if wants_catalog(task):
+        prompt += "\n\n## Algorithm Catalog\n" + catalog_guidance()
+    else:
+        prompt += "\nNever publish the user's catalog or custom kernels."
+    if _model_info_module.is_flash_cloud(cfg.model) and json_sink() is None:
+        prompt += ("\nBatch independent read-only lookups in one response, once per target. "
+                   "Wait for their results before dependent steps. Keep approvals and writes sequential.")
     prompt += (
         "\n\n## Bounded decision models\n"
         "Use decision_decide during reasoning for useful bounded choices, classifications, evidence judgments and priorities: "

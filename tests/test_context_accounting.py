@@ -71,7 +71,16 @@ def test_oneshot_prompt_defers_interactive_capability_tutorials(monkeypatch, rec
     assert "## PDF Handling" not in automated
     assert "Prefer action_program" in automated
     assert "Never publish the user's catalog or custom kernels" in automated
-    assert str(config.CONFIG_DIR / "ALGO.md") in automated
+    # Unrelated tasks retain the privacy boundary without exposing the owner path.
+    catalog_path = str(config.CONFIG_DIR / "ALGO.md")
+    for unrelated in (interactive, automated):
+        assert catalog_path not in unrelated
+        assert "## Algorithm Catalog" not in unrelated
+        assert "Never publish the user's catalog or custom kernels" in unrelated
+    catalog_prompt = context_budget.build_system_prompt(cfg, user_message="Inspect patterns in ALGO.md")
+    assert catalog_path in catalog_prompt
+    assert catalog_prompt.count("## Algorithm Catalog") == 1
+    assert "Never publish the user's catalog or custom kernels" in catalog_prompt
     if platform == "win32":
         assert "cmd.exe" in automated
         assert "Unix tools" in automated

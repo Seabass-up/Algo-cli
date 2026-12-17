@@ -40,8 +40,8 @@ The native-hardening and PyPI policies were not changed.
 ## Remaining engineering and qualification
 
 1. Rebuild and qualify the managed-browser images on the hosted Linux/amd64
-   path. The source pins Chrome `155.0.8059.84`, with Google VersionHistory
-   serving startTime `2026-10-15T20:40:15.149737Z` and the verified Debian
+   path. The source pins Chrome `158.0.8127.88`, with Google VersionHistory
+   serving startTime `2026-11-23T20:45:37.426203Z` and the verified Debian
    package checksum. Obtain fresh image materials, digests, and a release
    observation during each run. Enforce the existing 72-hour lag limit.
 2. Implement the selected-Chrome native authority bridge and supported actions.

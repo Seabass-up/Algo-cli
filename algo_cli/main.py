@@ -928,31 +928,62 @@ def handle_embed_command(arg: str, cfg: Config, client: Client) -> None:
     show_error("Embedding commands are retired. Use native Continuum memory and lexical harness search.")
 
 
-def handle_vision_command(arg: str, cfg: Config, client: Client) -> None:
-    parser = argparse.ArgumentParser(prog="/vision", add_help=False, exit_on_error=False)
+def handle_vision_command(arg: str, cfg: Config, client: Client, *, user_initiated: bool = False) -> None:
+    parser = argparse.ArgumentParser(prog="/vision", add_help=False, exit_on_error=False, allow_abbrev=False)
+    parser.add_argument("--allow-cloud", action="store_true")
     parser.add_argument("--model", default=None)
     parser.add_argument("--prompt", default=None)
     parser.add_argument("image", nargs="?")
     parser.add_argument("question", nargs="*")
     try:
         ns = parser.parse_args(shlex.split(arg))
-    except Exception:
-        show_error("Usage: /vision [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]")
+    except (ValueError, argparse.ArgumentError, SystemExit):
+        show_error("Usage: /vision [--allow-cloud] [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]")
         return
 
     image_path = ns.image
     if not image_path:
-        show_error("Usage: /vision [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]")
+        show_error("Usage: /vision [--allow-cloud] [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]")
         return
     prompt = ns.prompt or " ".join(ns.question).strip() or "What is in this image? Be concise."
-    if cfg.cloud:
-        start_supplemental_gateway(cfg)
+    from .irene_memory_path_policy import protected_tool_policy_error
+
+    blocked = protected_tool_policy_error("vision_describe", {"image_path": image_path}, cfg)
+    if blocked:
+        show_error(blocked)
+        return
+    remote_image = ns.allow_cloud and user_initiated
+    vision_host = cfg.host
+    if not remote_image:
+        try:
+            vision_host = tools_module._gateway_upstream_host(cfg.host)
+        except ValueError:
+            show_error("Remote vision requires direct confirmation: /vision --allow-cloud --model MODEL IMAGE")
+            return
+    if (ns.allow_cloud or is_cloud_model_name(ns.model or "")) and not remote_image:
+        show_error("Cloud vision requires direct confirmation: /vision --allow-cloud --model MODEL IMAGE")
+        return
     available = local_model_names(cfg)
+    if not remote_image:
+        available = [name for name in available if not is_cloud_model_name(name)]
+    preferred = ns.model or cfg.model
+    if remote_image and preferred not in available:
+        show_error("Selected model unavailable; no image was sent.")
+        return
+    if preferred in available:
+        info = _model_info_module.load_model_info(preferred) or {}
+        if not info and (preferred == cfg.model or ns.model):
+            info = _model_info_module.fetch_model_info(Client(host=cfg.host), preferred)
+        if info.get("supports_vision") is True:
+            ns.model = preferred
+        elif remote_image:
+            show_error("The selected cloud model did not advertise image support; no image was sent.")
+            return
     model = resolve_multimodal_model(
         cfg,
         explicit_model=ns.model,
         available=available,
-        predicate=is_vision_model_name,
+        predicate=lambda name: not is_cloud_model_name(name) and is_vision_model_name(name),
         fallback=default_vision_model(cfg),
         install_hint="That vision model is not installed locally. Use /models and pick one like gemma3, qwen3-vl, or llava.",
         missing_hint="No vision model is installed. Use /models and pick one like gemma3, qwen3-vl, or llava.",
@@ -966,7 +997,7 @@ def handle_vision_command(arg: str, cfg: Config, client: Client) -> None:
         show_error(f"Image not found: {resolved}")
         return
     try:
-        response = Client(host=cfg.host).chat(
+        response = Client(host=vision_host, follow_redirects=False, trust_env=remote_image).chat(
             model=model,
             messages=[
                 {
@@ -2927,6 +2958,9 @@ def _agent_loop_body(
     if json_sink() is None:
         console.rule(style="border")
     persisted_user_message = user_message
+    flash = _model_info_module.is_flash_cloud(cfg.model) and not (routes_to_xai(cfg) or routes_to_chatgpt(cfg))
+    if flash:
+        setattr(cfg, "_flash_task_budget", model_profile.flash_task_budget(user_message))
     context_query_message = user_message
     optional_context_blocks: list[OptionalContextBlock] = []
     system_source_tokens: dict[str, int] = {}
@@ -3470,12 +3504,22 @@ def _agent_loop_body(
             # model-adaptive window (which already honors user overrides and the
             # native ceiling).
             _model_ctx = _model_info_module.get_context_length(_active_model_info)
+            if flash and cfg.model_adaptive:
+                # Advice can request a wider working window, never additional tools or permissions.
+                if checkpoints.resource_hint == "deep":
+                    setattr(cfg, "_flash_task_budget", max(getattr(cfg, "_flash_task_budget", 0), 131072))
+                _profile_params = model_profile.effective_params(cfg, _active_model_info)
             _effective_ctx = min(_profile_params.num_ctx, _model_ctx) if _model_ctx else _profile_params.num_ctx
             # Gemini-3 ignores think=False at the SDK layer (model thinks by default
             # at MINIMAL levels and still requires thought_signature on every
             # functionCall). Disable thinking on our side AND collapse prior tool_call
             # history into content turns. Pending Ollama PR #14676 / issue #14567.
-            if _model_info_module.is_gemini_model(cfg.model):
+            _think: str | bool
+            if flash:
+                _think = model_profile.flash_thinking(
+                    cfg, cfg.model, _active_model_info, getattr(cfg, "_flash_task_budget"), checkpoints.resource_hint,
+                )
+            elif _model_info_module.is_gemini_model(cfg.model):
                 _think = False
                 request_messages = collapse_tool_history_for_gemini(request_messages)
                 if cfg.model not in _GEMINI_WORKAROUND_NOTICE_SHOWN:
@@ -3514,8 +3558,22 @@ def _agent_loop_body(
             loop_state.begin_model_round(_)
             stream: Any = None
             try:
+                def continue_text(prefix: str) -> Any:
+                    return client.chat(
+                        model=cfg.model,
+                        messages=[*request_messages, {"role": "assistant", "content": prefix},
+                                  {"role": "user", "content": (
+                                      "Your text was cut off. Finish only that answer, without tools. "
+                                      "Begin with this exact overlap (JSON string), then add the missing text: "
+                                      + json.dumps(prefix[-48:])
+                                  )}],
+                        tools=[], stream=True, think=False, keep_alive=cfg.keep_alive,
+                        options={**chat_options, "num_predict": 4096},
+                    )
+
                 stream = model_stream.recover_model_stream(
-                    lambda: client.chat(
+                    lambda: model_stream.chat(
+                        client,
                         model=cfg.model,
                         messages=request_messages,
                         tools=[] if finalization_turn else provider_tools(active_tools),
@@ -3525,6 +3583,7 @@ def _agent_loop_body(
                         options=chat_options,
                     ),
                     retries=not routes_to_chatgpt(cfg),
+                    continue_text=continue_text if not (routes_to_chatgpt(cfg) or routes_to_xai(cfg)) else None,
                 )
 
                 for chunk in stream:
@@ -3581,7 +3640,8 @@ def _agent_loop_body(
                     if thinking:
                         loop_state.record_model_event("reasoning")
                         if cfg.show_thinking:
-                            show_thinking_text(thinking)
+                            if cfg.thinking_display:
+                                show_thinking_text(thinking)
                             thinking_text += thinking
                     if content:
                         loop_state.record_model_event("content")

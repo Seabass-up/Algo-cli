@@ -4668,11 +4668,119 @@
         {
           "kind": "qualification",
           "path_or_command": "hardening/grace-m8-local-qualification.json",
-          "digest": "sha256:25694d16e9295aac01b0a2a7d6560170f802ce60c1ea2090e81be9d427d30187",
+          "digest": "sha256:ad83b7f5667801b7ecbdd2e55c17bd9f7b3813d8ceea9ec9ee1b6ab294e12c82",
           "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
-          "timestamp": "2026-11-14T16:48:16Z",
-          "scope": "Public-safe QC repair review branch based on 0.20.4; frozen source sha256:bb8d3479480fe2df495dfa50bea59e3778bc82293f2b8f44bebc04b0d96a3527",
-          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. Local CI only; no release publication. No policy waiver."
+          "timestamp": "2026-11-20T23:33:15Z",
+          "scope": "Branch docs/readme-dedupe-commands-tools: Go toolchain 1.26.11 for GO-2026-6859 in harness-gateway/go.mod with the matching CI and gate-test pins; frozen source sha256:2933d465ec3e952f303f1ce7452721db79bed3793aa3cfe216157e86b596b4c3",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:d459d08b51832aed83a06c6816b8f771307a160ef747b17379659240b8208886",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-21T02:52:35Z",
+          "scope": "Branch fix/critical-high-hardening-20261120: Critical/High hardening patch with review repairs (policy chain, Xenon broker, Boron isolation, execution guardrails, flow DAG, Git safe mode, effect ledger, path policy, native Austin); frozen source sha256:eb2b4ad8cd608cbc8f5e137e06044c4fcbb085d46b6dfcb79988acff024556d9",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:7354894115ed3f080ba2a8b8d2be3052e692e95c57612ae8433949303dd5717e",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-21T03:15:31Z",
+          "scope": "Branch fix/critical-high-hardening-20261120: wcmatch 11.2 on Python 3.11+ for CVE-2026-132276 (pyproject.toml and uv.lock), on top of the Critical/High hardening patch; frozen source sha256:ccedd73cdcef74abb691349bf9c578a9bd7af31565ed39be5c710bc32cc2969d",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:fd5cd7eb219d7134f9232d9cbdb50150b634b8cdbe34db022a6d87ddf0f80748",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-24T21:26:01Z",
+          "scope": "Branch fix/tests-hermetic-ollama: tests/conftest.py guard so the suite never runs a real Ollama CLI, with tests/test_oliver_ci_no_real_ollama.py, on top of the Critical/High hardening patch; frozen source sha256:0cd03dc2048788d9f8cdb40f9014136a2e953d0e1fc1b48e0ea2a04b0f54e0ed",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:ab505238bfb04f107edcf446ce1c8ff0ad31f8c57f836e165e27678b48d51dd2",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-28T20:47:12Z",
+          "scope": "Chrome 158.0.8127.88 package, measured inventory and coupled qualification pin refresh over 661d2ee; frozen source sha256:8747f5a58eb685b0c3b4c9e91e3b69e30b4de9234caabde4077c61cf94fb263d",
+          "limitations": "Local inventory and finite regressions do not qualify hosted Windows, browser containment, native signing or public delivery. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:7d30d31d10238dca844590378e3942de2178bb1b20653f2d4cb9282cdc7bce0e",
+          "timestamp": "2026-12-11T22:59:31Z",
+          "result": "9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs; frozen source sha256:4ec72ab2ff8a97c4f7e5a08cebf1ead0e4176bac10d616a9edd1b578f3f695c9",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:9d295c8ed2165b4522cde76df3e9de1e6f3ea2ba29040dd8469bba53e72035d8",
+          "timestamp": "2026-12-11T23:14:24Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:5fbcc501ac24c3562c6bd9a5340043b499440e6a524a7cdc133accd91ced0ad7",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:73f34f6ee056f9c66eb3f5c03a823a87b82abce0d9defdabd726dff14a127e18",
+          "timestamp": "2026-12-11T23:44:08Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:c1c229e56adba0cd4138f88b9149e189acb2f32a893f1a48003faece6b460cca",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:f201d7d0f672a8bc3470c0d46f7ddbfb56298e4d22604832a619ec52d6a7a027",
+          "timestamp": "2026-12-17T00:07:23Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:32ebcc6a3d2fdda5fe20556cb93b3238aeed2cf7ca585cc15910628b73afc09d",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:4daa736a165c9e9beb6254d066e03654104fea26b279596a679ecd76b4b11025",
+          "timestamp": "2026-12-17T00:46:02Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:b033b6e6e93081965e3458dbf71397f42c44ced1f480504318a131c6efadef06",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:d1ca6251436f817e64d202389a82b1f6fb0b3c0f0ac5181f8afb47fab90741f3",
+          "timestamp": "2026-12-17T01:00:38Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Protected search dependency and Python 3.10 compatibility; frozen source sha256:d809c82c489b9cd20de7758b3edc3c9094334638b3d23c3680bbacabf54534ca",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:cde2f9a5440217245809921a237541e093c42ffe57b421a724275c4c53ad183f",
+          "timestamp": "2026-12-17T01:05:53Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Core 0.20.5 version and upgrade baseline; frozen source sha256:4f39bf9694f8f66a293eb16c005b5fb9256247d9066a3bb9169b12e9f7329e33",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:ac6215956c14930ac56efc2bec61c0003c059298a2da4b73793d0d5d7e63c907",
+          "timestamp": "2026-12-17T17:08:12Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:f9e85775f43b4e828a62f20e087c9f9060e2f3d97cd65c3c956852a9253c9274",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -7853,20 +7961,209 @@
         {
           "kind": "benchmark",
           "path_or_command": "hardening/grace-m8-local-qualification.json",
-          "digest": "sha256:25694d16e9295aac01b0a2a7d6560170f802ce60c1ea2090e81be9d427d30187",
+          "digest": "sha256:ad83b7f5667801b7ecbdd2e55c17bd9f7b3813d8ceea9ec9ee1b6ab294e12c82",
           "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
-          "timestamp": "2026-11-14T16:48:16Z",
-          "scope": "Public-safe QC repair review branch based on 0.20.4; frozen source sha256:bb8d3479480fe2df495dfa50bea59e3778bc82293f2b8f44bebc04b0d96a3527",
-          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. Local CI only; no release publication. No policy waiver."
+          "timestamp": "2026-11-20T23:33:15Z",
+          "scope": "Branch docs/readme-dedupe-commands-tools: Go toolchain 1.26.11 for GO-2026-6859 in harness-gateway/go.mod with the matching CI and gate-test pins; frozen source sha256:2933d465ec3e952f303f1ce7452721db79bed3793aa3cfe216157e86b596b4c3",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:d459d08b51832aed83a06c6816b8f771307a160ef747b17379659240b8208886",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-21T02:52:35Z",
+          "scope": "Branch fix/critical-high-hardening-20261120: Critical/High hardening patch with review repairs (policy chain, Xenon broker, Boron isolation, execution guardrails, flow DAG, Git safe mode, effect ledger, path policy, native Austin); frozen source sha256:eb2b4ad8cd608cbc8f5e137e06044c4fcbb085d46b6dfcb79988acff024556d9",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
         },
         {
           "kind": "benchmark",
           "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
-          "digest": "sha256:36e5bbb66ea4f83c018452225be9232be022a4bfc5d179b423bb1eb937bd4709",
+          "digest": "sha256:a5eb863802fe01b8a7ac7f12b3e0b7f4b759ea58b49e095e485a68de9b0cc8a8",
           "result": "status pass: 17 correctness checks and 31 workloads pass; public_claim_eligible is false",
-          "timestamp": "2026-11-14T16:48:16Z",
-          "scope": "Public-safe QC repair review branch based on 0.20.4; frozen source sha256:347dbfd83f467870e456ff0662e0858ebdc49e879beb247158de6737cfbe278b",
-          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. Local CI only; no release publication. No policy waiver."
+          "timestamp": "2026-11-21T02:52:35Z",
+          "scope": "Branch fix/critical-high-hardening-20261120: Critical/High hardening patch with review repairs (policy chain, Xenon broker, Boron isolation, execution guardrails, flow DAG, Git safe mode, effect ledger, path policy, native Austin); frozen source sha256:03aeb635db41013ee31325dc0e7e8dcc122afb00bd3ea69fb4a3d91bb0de78d6",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:7354894115ed3f080ba2a8b8d2be3052e692e95c57612ae8433949303dd5717e",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-21T03:15:31Z",
+          "scope": "Branch fix/critical-high-hardening-20261120: wcmatch 11.2 on Python 3.11+ for CVE-2026-132276 (pyproject.toml and uv.lock), on top of the Critical/High hardening patch; frozen source sha256:ccedd73cdcef74abb691349bf9c578a9bd7af31565ed39be5c710bc32cc2969d",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:6b93e74f4976c37b43fccec81802a9affdfa5ace9f67c409aa897e6c7ed89dfe",
+          "result": "status pass: 17 correctness checks and 31 workloads pass; public_claim_eligible is false",
+          "timestamp": "2026-11-21T03:15:31Z",
+          "scope": "Branch fix/critical-high-hardening-20261120: wcmatch 11.2 on Python 3.11+ for CVE-2026-132276 (pyproject.toml and uv.lock), on top of the Critical/High hardening patch; frozen source sha256:5df4bf93b515ebcd3cfde13afdb5547570832a4c9e774a5d9aec918ba093f093",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:fd5cd7eb219d7134f9232d9cbdb50150b634b8cdbe34db022a6d87ddf0f80748",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-24T21:26:01Z",
+          "scope": "Branch fix/tests-hermetic-ollama: tests/conftest.py guard so the suite never runs a real Ollama CLI, with tests/test_oliver_ci_no_real_ollama.py, on top of the Critical/High hardening patch; frozen source sha256:0cd03dc2048788d9f8cdb40f9014136a2e953d0e1fc1b48e0ea2a04b0f54e0ed",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:dd87a3c2e0fed47c950a09c7ef7b0bdff9a49938f078096b4718023ceb60ccbc",
+          "result": "status pass: 17 correctness checks and 31 workloads pass; public_claim_eligible is false",
+          "timestamp": "2026-11-24T21:26:01Z",
+          "scope": "Branch fix/tests-hermetic-ollama: tests/conftest.py guard so the suite never runs a real Ollama CLI, with tests/test_oliver_ci_no_real_ollama.py, on top of the Critical/High hardening patch; frozen source sha256:8dc7bf98f42e9bbcfe3677ec734a0f4c024aca56492782951cc39639b2a8d357",
+          "limitations": "Local runtime qualification only; external browser/signing, other platforms and live provider inference are not qualified. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:ab505238bfb04f107edcf446ce1c8ff0ad31f8c57f836e165e27678b48d51dd2",
+          "result": "status blocked: 9 local metrics pass, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "timestamp": "2026-11-28T20:47:12Z",
+          "scope": "Chrome 158.0.8127.88 package, measured inventory and coupled qualification pin refresh over 661d2ee; frozen source sha256:8747f5a58eb685b0c3b4c9e91e3b69e30b4de9234caabde4077c61cf94fb263d",
+          "limitations": "Local inventory and finite regressions do not qualify hosted Windows, browser containment, native signing or public delivery. No hosted CI run. No policy waiver."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:7d30d31d10238dca844590378e3942de2178bb1b20653f2d4cb9282cdc7bce0e",
+          "timestamp": "2026-12-11T22:59:31Z",
+          "result": "9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs; frozen source sha256:4ec72ab2ff8a97c4f7e5a08cebf1ead0e4176bac10d616a9edd1b578f3f695c9",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:9cfb0ac065d4f682393a234c656420ef6b0dcad2ef5f5c338546dbcc36173346",
+          "timestamp": "2026-12-11T22:59:31Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs; frozen source sha256:d80e50f5556932f965fd967cdbc985d5532a8717a6b6456522aec0299e79b92f",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:9d295c8ed2165b4522cde76df3e9de1e6f3ea2ba29040dd8469bba53e72035d8",
+          "timestamp": "2026-12-11T23:14:24Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:5fbcc501ac24c3562c6bd9a5340043b499440e6a524a7cdc133accd91ced0ad7",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:73f34f6ee056f9c66eb3f5c03a823a87b82abce0d9defdabd726dff14a127e18",
+          "timestamp": "2026-12-11T23:44:08Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:c1c229e56adba0cd4138f88b9149e189acb2f32a893f1a48003faece6b460cca",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:7b5e69f430d18ced018a86f149567365c8ff184cb3ba7c7a7dcd208331ea2e41",
+          "timestamp": "2026-12-11T23:44:08Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Catalog and decision routing repairs with Go 1.26.12; frozen source sha256:517646dec847b94675030e4e26ba45a757202422b49dc1ef0b8874b0fe3ed303",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:f201d7d0f672a8bc3470c0d46f7ddbfb56298e4d22604832a619ec52d6a7a027",
+          "timestamp": "2026-12-17T00:07:23Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:32ebcc6a3d2fdda5fe20556cb93b3238aeed2cf7ca585cc15910628b73afc09d",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:38dd03a4446c4aa7653259f30b64161acec49303ecbf1350817f6bbc03973c4c",
+          "timestamp": "2026-12-17T00:07:23Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:c07c1bb645b281bdfe5e3ffa8c602325c6b1dc92f81032409c935168c1e366f2",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:4daa736a165c9e9beb6254d066e03654104fea26b279596a679ecd76b4b11025",
+          "timestamp": "2026-12-17T00:46:02Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:b033b6e6e93081965e3458dbf71397f42c44ced1f480504318a131c6efadef06",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:842ef852027721d55c4b3b4af7edae4ad1178754c7686d13af1cb573350d3019",
+          "timestamp": "2026-12-17T00:46:02Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:9a12385c9b5bdad2754c7e8db7e7dcdf9863c60b89e28782b2543395030aeef6",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:d1ca6251436f817e64d202389a82b1f6fb0b3c0f0ac5181f8afb47fab90741f3",
+          "timestamp": "2026-12-17T01:00:38Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Protected search dependency and Python 3.10 compatibility; frozen source sha256:d809c82c489b9cd20de7758b3edc3c9094334638b3d23c3680bbacabf54534ca",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:b511d6b68a2082143e2b3b20d44148a5192b8f5c9b92d22ae9d0384e33fcd9b3",
+          "timestamp": "2026-12-17T01:00:38Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Protected search dependency and Python 3.10 compatibility; frozen source sha256:590749e6d0dfbbe82b039931e77389b5286108591294c06a6074c76513c1c1dd",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:cde2f9a5440217245809921a237541e093c42ffe57b421a724275c4c53ad183f",
+          "timestamp": "2026-12-17T01:05:53Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Core 0.20.5 version and upgrade baseline; frozen source sha256:4f39bf9694f8f66a293eb16c005b5fb9256247d9066a3bb9169b12e9f7329e33",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:adb131ebcb6279aea285d1dcc1bc49b1c32f2f2783a7982dfc481c4c37e4b21f",
+          "timestamp": "2026-12-17T01:05:53Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Core 0.20.5 version and upgrade baseline; frozen source sha256:590749e6d0dfbbe82b039931e77389b5286108591294c06a6074c76513c1c1dd",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:ac6215956c14930ac56efc2bec61c0003c059298a2da4b73793d0d5d7e63c907",
+          "timestamp": "2026-12-17T17:08:12Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:f9e85775f43b4e828a62f20e087c9f9060e2f3d97cd65c3c956852a9253c9274",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:40d6ba46e8a4d0d3f72c8dacfee9e4142b66895b2503b51c7d72c2827d91c6a9",
+          "timestamp": "2026-12-17T17:08:12Z",
+          "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
+          "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:e8cbf5716b982af4070c08a37391a98a919572745e243bea7397b230aa314c1c",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
