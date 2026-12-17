@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import zipfile
@@ -129,7 +130,7 @@ def test_installed_identity_verifies_actual_wheel_and_reports_version_mismatch(t
     monkeypatch.setattr(smoke, "run", lambda *args, **kwargs: json.dumps(identity))
     assert smoke.installed_identity(Path("python"), env_dir, "0.19.0", {}, tmp_path, wheel=wheel) == 4
     identity["metadata"] = identity["runtime"] = "0.19.1.post1"
-    with pytest.raises(ValueError, match=r"expected 0\.20\.1.*0\.19\.1\.post1"):
+    with pytest.raises(ValueError, match=rf"expected {re.escape(smoke.BASELINE_VERSION)}.*0\.19\.1\.post1"):
         smoke.installed_identity(Path("python"), env_dir, smoke.BASELINE_VERSION, {}, tmp_path, wheel=wheel)
 
 
