@@ -1,5 +1,40 @@
 # Lessons Learned
 
+
+## 2026-12-17: Reconcile the public QC stack on the current main
+
+The November QC branch conflicted with the newer Go pin, website lock,
+and local qualification receipts. On current main, malformed Decider answers
+could still escape normalization as an exception or lose their typed error.
+Diagnostics treated a successful status call as provider availability even
+when its own flags reported a disabled or unprobed provider. The RSC plugin
+imported its bundled server copy, so updating the top-level RSC dependency
+alone left that import on 19.2.6.
+
+Keep Go 1.26.12 in the module, workflow, and gate assertions. Validate native
+answer containers, IDs and objects before normalization, preserving valid
+native uncertainty. Preserve explicit false and unprobed availability, and
+keep diagnostics free of remote inference. Align React, React DOM, RSC and
+the plugin's actual bundled server at 19.3.1 with plugin 0.5.38. Retain
+main's independent lock updates and verify the plugin's import in the website
+regression. Regenerate M8 and Nathan evidence from the resolved sources,
+append its digests, and rebuild the M9 audit without closing external gates.
+
+Local verification: 95 focused Python tests each on 3.10 and 3.12; 23 website
+tests plus frozen install, lint, build, and zero npm audit findings; Go race
+tests at 70.6% coverage, vet, and no govulncheck findings; nine Rust tests and
+85 Swift tests. Native ad-hoc probes do not establish production signing or
+hosted browser qualification. The Python 3.10 third-party audit covered all
+45 installed external distributions. The unpublished project wheel was
+checked separately by the package and installed-source checks. The first M8
+attempt also inherited Git config overrides from the desktop shell. The
+workspace-verification guard correctly rejected a fixture under those
+overrides, including on clean main. Reproduce the CI environment for local
+test subprocesses without inheriting Git config overrides; keep the guard.
+M8 requalification recorded nine local passes and five external blockers.
+Nathan recorded 17 correctness passes and 31 workloads. M9 exact-source
+readback and the hardening gate passed with external limitations preserved.
+
 ## 2026-12-16: Qualify the actual public predecessor
 
 The source still identified itself as the published 0.20.4, while the
