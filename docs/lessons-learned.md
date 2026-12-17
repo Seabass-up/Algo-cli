@@ -3928,9 +3928,17 @@ In a worktree that shares its repository with other local branches, the
 reachable-history scan reads those branches too and fails on work that is not
 part of the pull request.
 
-**Remaining risk:** Python 3.10 stays on `wcmatch` 10.2.1 until 3.10 support is
-dropped or upstream backports the fix. Windows and Linux runners cannot be
-reproduced on this machine; the local run uses macOS for every job.
+**2026-12-16 follow-up:** A separate `pip-audit --path` on the Python 3.10
+installation confirmed the remaining advisory. Replace that interpreter's
+unpatched matcher with bounded brace expansion, stdlib filename matching and
+iterative globstar handling. Keep the patched dependency on 3.11+. Verify the
+actual installed inventory, not just a requirements export: 60/60 installed
+packages audited with no skips or findings. Local protected search, search
+execution and path-policy pytest suites on 3.10 and 3.12 each passed 205
+tests with 2 skips. The glob tests cover ordinary and recursive patterns,
+negation and expansion limits, not every shell dialect or hosted OS. Keep the
+upper bound first: the source-binding test rejected the reversed spelling
+because it differed from the build backend's canonical requirement.
 
 ## 2026-11-24: The Test Suite Ran The Developer's Ollama CLI And Kept Opening The Ollama App
 

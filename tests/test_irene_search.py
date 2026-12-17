@@ -15,6 +15,32 @@ from algo_cli import config, irene_memory_path_policy as policy, irene_search, n
 from algo_cli.search_execution import SearchProcessResult
 
 
+@pytest.mark.parametrize("pattern,indices", [
+    ("*.py", {0, 1, 2, 4, 6}),
+    ("**/**/a.py", {0, 1, 2}),
+    ("!{*.py,*.md}", {3, 5}),
+    ("{*.py,!a.py}", {4, 6}),
+    ("sub/?.[pt]y", {1}),
+    ("sub/**", {1}),
+    (r"\*.py", {6}),
+    ("*_*_*_*.csv", set()),
+])
+def test_protected_glob_engines_agree_on_case_scope_and_exclusions(pattern, indices):
+    paths = ["a.py", "sub/a.py", "n/sub/a.py", "a.txt", ".hidden.py", "a.PY", "*.py"]
+    for compile_glob in (irene_search._compile_glob, irene_search._glob310):
+        matches = compile_glob(pattern)
+        assert {i for i, path in enumerate(paths) if matches(path)} == indices
+
+
+def test_protected_glob310_keeps_expansion_budget():
+    import bracex
+
+    with pytest.raises(bracex.ExpansionLimitException):
+        irene_search._glob310("{1..257}")
+    with pytest.raises(ValueError, match="no patterns"):
+        irene_search._glob310("{,}")
+
+
 def test_worker_bootstraps_parent_runtime_not_search_workspace(protected_tree, monkeypatch):
     import json
     import sys
