@@ -264,7 +264,7 @@ def test_typed_render_to_vision_uses_bytes_and_exact_source_page(
             calls.append(kwargs)
             return SimpleNamespace(message=SimpleNamespace(content="typed image seen"))
 
-    monkeypatch.setattr(tools, "active_ollama_client", lambda: _VisionClient())
+    monkeypatch.setattr(tools, "Client", lambda **_: _VisionClient())
 
     result = tools.vision_describe(
         artifact_id=rendered["artifact_id"],
@@ -304,7 +304,7 @@ def test_echo_required_runtime_consumes_typed_protected_artifact_end_to_end(
             calls.append(kwargs)
             return SimpleNamespace(message=SimpleNamespace(content="echo typed image seen"))
 
-    monkeypatch.setattr(tools, "active_ollama_client", lambda: _VisionClient())
+    monkeypatch.setattr(tools, "Client", lambda **_: _VisionClient())
     monkeypatch.setitem(nathan_runtime.TOOL_MAP, "vision_describe", tools.vision_describe)
     cfg = Config(
         cwd=str(workspace),
@@ -346,8 +346,8 @@ def test_typed_consumer_rejects_forged_swapped_ungranted_and_expired_refs(
     second = json.loads(tools.render_pdf_pages(str(source), max_pages=1, ttl_seconds=60))
     monkeypatch.setattr(
         tools,
-        "active_ollama_client",
-        lambda: pytest.fail("invalid artifact reached the model"),
+        "Client",
+        lambda **_: pytest.fail("invalid artifact reached the model"),
     )
     generic_error = "Error: PDF render artifact is invalid, expired, or unavailable."
 
@@ -414,8 +414,8 @@ def test_typed_consumer_rejects_ciphertext_substitution_without_following(
 
     monkeypatch.setattr(
         tools,
-        "active_ollama_client",
-        lambda: pytest.fail("tampered artifact reached the model"),
+        "Client",
+        lambda **_: pytest.fail("tampered artifact reached the model"),
     )
     result = tools.vision_describe(
         artifact_id=rendered["artifact_id"],

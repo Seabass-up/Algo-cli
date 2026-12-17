@@ -116,6 +116,9 @@ def promote_stale_remote_context(cfg: Any, model_info: dict[str, Any] | None) ->
 
     Does not persist. Callers that want disk updated must ``cfg.save()``.
     """
+    # Flash replaces stale stamps with a per-task budget, never a saved native window.
+    if _model_info_module.is_flash_cloud(getattr(cfg, "model", "")) and _provider(cfg) == "cloud":
+        return False
     current_ctx = int(getattr(cfg, "num_ctx", DEFAULT_NUM_CTX) or DEFAULT_NUM_CTX)
     native_ctx = _model_info_module.get_context_length(model_info or {})
     if not is_stale_remote_context_stamp(cfg, current_ctx, native_ctx):

@@ -1,5 +1,20 @@
 # Lessons Learned
 
+## 2026-12-16: Bind image transport and task limits to the actual request
+
+The vision tool checked a model suffix but could still use a remote host.
+Require an explicit loopback endpoint, recognize case and surrounding
+whitespace on cloud tags, and disable environment proxies and redirects for
+local image requests. Only a direct operator command can opt into cloud
+vision. Test the actual client parameters, including typed PDF consumers.
+
+Flash context accounting reinterpreted adaptive budgets as stale settings,
+reporting a million tokens for a 32K request. Apply stale-setting handling
+once and never overwrite the Flash task budget with the native ceiling.
+Six regression cases failed before the repair. Local pytest on DeepSeek,
+context accounting, profiles, model info and PDF artifacts passed 140 tests
+afterward. These fixtures do not qualify a live provider.
+
 ## 2026-12-16: Check the website lockfile even on CLI changes
 
 The local website job passed rendering and lint but failed `npm audit` on

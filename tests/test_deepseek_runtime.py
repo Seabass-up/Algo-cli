@@ -218,6 +218,52 @@ def test_jev_advisory_bound_to_task_and_confidence(ok, confidence, expected):
     assert "workload" not in checkpoint._args()["questions"]
 
 
+@pytest.mark.parametrize("saved", [8192, 131072])
+def test_direct_flash_compaction_uses_request_budget_not_native_stamp(saved):
+    from algo_cli import model_info, model_profile
+
+    cfg = Config(model=MODEL, cloud=True, model_adaptive=True, num_ctx=saved)
+    info = {"context_length": 1048576}
+    for budget in (32768, 65536):
+        cfg._flash_task_budget = budget
+        assert not model_profile.promote_stale_remote_context(cfg, info)
+        assert model_profile.effective_params(cfg, info).num_ctx == budget
+        assert model_info.effective_context_limits(cfg, info) == (budget, 1048576)
+    assert cfg.num_ctx == saved
+    cfg.num_ctx_explicit = True
+    assert model_info.effective_context_limits(cfg, info) == (saved, 1048576)
+
+
+@pytest.mark.parametrize("host,model", [
+    ("https://example.invalid:11434", "gemma3"),
+    ("http://localhost:11434", "vision:latest-CLOUD"),
+    ("http://localhost:11434", "vision:cloud "),
+])
+def test_model_vision_cannot_send_to_remote_routes(monkeypatch, tmp_path, host, model):
+    from algo_cli import tools
+
+    monkeypatch.setattr(tools, "load_runtime_env", lambda **_: None)
+    monkeypatch.setenv("OLLAMA_HOST", host)
+    monkeypatch.setattr(tools, "Client", lambda **_: pytest.fail("unauthorized image route"))
+    image = tmp_path / "test.jpg"
+    image.write_bytes(b"fixture")
+    assert "--allow-cloud" in tools.vision_describe(str(image), model=model)
+
+
+def test_local_vision_pins_transport(monkeypatch, tmp_path):
+    from algo_cli import tools
+
+    monkeypatch.setattr(tools, "load_runtime_env", lambda **_: None)
+    monkeypatch.setenv("OLLAMA_HOST", "127.0.0.1:11434")
+    seen = []
+    client = SimpleNamespace(chat=lambda **_: {"message": {"content": "ok"}})
+    monkeypatch.setattr(tools, "Client", lambda **kw: seen.append(kw) or client)
+    image = tmp_path / "test.jpg"
+    image.write_bytes(b"fixture")
+    assert tools.vision_describe(str(image)) == "ok"
+    assert seen == [{"host": "http://127.0.0.1:11434", "follow_redirects": False, "trust_env": False}]
+
+
 def test_cloud_vision_requires_operator_model_and_capability(monkeypatch, tmp_path):
     from algo_cli import main, model_info
 

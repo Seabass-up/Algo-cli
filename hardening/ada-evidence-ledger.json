@@ -4745,6 +4745,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:32ebcc6a3d2fdda5fe20556cb93b3238aeed2cf7ca585cc15910628b73afc09d",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:4daa736a165c9e9beb6254d066e03654104fea26b279596a679ecd76b4b11025",
+          "timestamp": "2026-12-17T00:46:02Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:b033b6e6e93081965e3458dbf71397f42c44ced1f480504318a131c6efadef06",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8055,6 +8064,24 @@
           "timestamp": "2026-12-17T00:07:23Z",
           "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
           "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:c07c1bb645b281bdfe5e3ffa8c602325c6b1dc92f81032409c935168c1e366f2",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:4daa736a165c9e9beb6254d066e03654104fea26b279596a679ecd76b4b11025",
+          "timestamp": "2026-12-17T00:46:02Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:b033b6e6e93081965e3458dbf71397f42c44ced1f480504318a131c6efadef06",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:842ef852027721d55c4b3b4af7edae4ad1178754c7686d13af1cb573350d3019",
+          "timestamp": "2026-12-17T00:46:02Z",
+          "result": "status pass: 17 correctness checks passed; local runtime qualification passed; public_claim_eligible is false",
+          "scope": "Ollama stream and DeepSeek task profile updates; frozen source sha256:9a12385c9b5bdad2754c7e8db7e7dcdf9863c60b89e28782b2543395030aeef6",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]

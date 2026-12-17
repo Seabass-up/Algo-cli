@@ -953,7 +953,14 @@ def handle_vision_command(arg: str, cfg: Config, client: Client, *, user_initiat
         show_error(blocked)
         return
     remote_image = ns.allow_cloud and user_initiated
-    if (ns.allow_cloud or is_cloud_model_name(ns.model or "") or not host_is_local(cfg.host)) and not remote_image:
+    vision_host = cfg.host
+    if not remote_image:
+        try:
+            vision_host = tools_module._gateway_upstream_host(cfg.host)
+        except ValueError:
+            show_error("Remote vision requires direct confirmation: /vision --allow-cloud --model MODEL IMAGE")
+            return
+    if (ns.allow_cloud or is_cloud_model_name(ns.model or "")) and not remote_image:
         show_error("Cloud vision requires direct confirmation: /vision --allow-cloud --model MODEL IMAGE")
         return
     available = local_model_names(cfg)
@@ -990,7 +997,7 @@ def handle_vision_command(arg: str, cfg: Config, client: Client, *, user_initiat
         show_error(f"Image not found: {resolved}")
         return
     try:
-        response = Client(host=cfg.host).chat(
+        response = Client(host=vision_host, follow_redirects=False, trust_env=remote_image).chat(
             model=model,
             messages=[
                 {

@@ -483,7 +483,7 @@ def resolve_model_info(cfg: Any, client: Any | None) -> dict[str, Any]:
 
 
 def is_cloud_model_name(name: str) -> bool:
-    lowered = (name or "").lower()
+    lowered = (name or "").strip().lower()
     return lowered.endswith(":cloud") or lowered.endswith("-cloud") or ":cloud-" in lowered
 
 
@@ -511,7 +511,9 @@ def effective_context_limits(
     native = get_context_length(model_info or {})
     if native is None:
         return cfg_limit, None
-    if native > cfg_limit:
+    # Adaptive limits already account for stale settings. The resulting task
+    # budget can itself match a historical stamp and must not be promoted.
+    if native > cfg_limit and not getattr(cfg, "model_adaptive", False):
         try:
             from . import model_profile as _model_profile
 
