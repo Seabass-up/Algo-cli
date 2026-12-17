@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from bisect import bisect_right
+from collections.abc import Callable
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
 import json
@@ -15,7 +16,6 @@ import sys
 from typing import Any, BinaryIO, Iterator
 
 from pathspec import GitIgnoreSpec
-from wcmatch import glob as wcglob
 
 from . import config
 from .irene_memory_path_policy import (
@@ -248,7 +248,7 @@ def _snapshots(
     rules: ProtectedPathRules,
     request: dict[str, Any],
     budget: _Budget,
-    selected: Any,
+    selected: Callable[[str], bool] | None,
     *,
     relative: str = "",
     depth: int = 0,
@@ -288,7 +288,7 @@ def _snapshots(
                         ignores=specs,
                     )
             elif stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
-                if selected is not None and not selected.match(key):
+                if selected is not None and not selected(key):
                     continue
                 if _ignored(key, specs) and not positive_glob:
                     continue
@@ -369,6 +369,56 @@ def _matches(snapshots: list[tuple[Path, bytes]], request: dict[str, Any]) -> tu
     return bytes(capture.data), False
 
 
+def _glob310(pattern: str) -> Callable[[str], bool]:
+    """Python 3.10 lacks patched wcmatch. Never translate a chain of stars to a regex."""
+    from fnmatch import fnmatchcase
+
+    import bracex
+
+    positive: list[list[str]] = []
+    negative: list[list[str]] = []
+    for item in bracex.expand(pattern, keep_escapes=True, limit=256):
+        group = negative if item.startswith("!") else positive
+        body = item.removeprefix("!")
+        body = re.sub(r"\\(.)", lambda m: "[" + m[1] + "]" if m[1] in "*?[" else m[1], body)
+        group.append(body.split("/"))
+    if not positive and not negative:
+        raise _PatternError("search glob expanded to no patterns")
+
+    def match(parts: list[str], path: list[str]) -> bool:
+        if len(parts) == 1:
+            return fnmatchcase(path[-1], parts[0])
+        # Track reachable path offsets; a globstar can consume zero or more
+        # segments. Repeated globstars cannot multiply recursive attempts.
+        offsets = {0}
+        for part in parts:
+            if part == "**":
+                offsets = set(range(min(offsets), len(path) + 1))
+            else:
+                offsets = {i + 1 for i in offsets if i < len(path) and fnmatchcase(path[i], part)}
+            if not offsets:
+                return False
+        return len(path) in offsets
+
+    def matches(key: str) -> bool:
+        path = key.split("/")
+        return (not positive or any(match(p, path) for p in positive)) and not any(
+            match(p, path) for p in negative
+        )
+
+    return matches
+
+
+def _compile_glob(pattern: str) -> Callable[[str], bool]:
+    if sys.version_info < (3, 11):
+        return _glob310(pattern)
+    from wcmatch import glob as wcglob
+
+    flags = wcglob.BRACE | wcglob.GLOBSTAR | wcglob.MATCHBASE | wcglob.DOTMATCH
+    flags |= wcglob.NEGATE | wcglob.NEGATEALL | wcglob.CASE | wcglob.FORCEUNIX
+    return wcglob.compile(pattern, flags=flags, limit=256).match
+
+
 def _search_snapshot(request: dict[str, Any]) -> bytes:
     rules = ProtectedPathRules(
         tuple(request["rules"]["roots"]),
@@ -379,10 +429,8 @@ def _search_snapshot(request: dict[str, Any]) -> bytes:
     root = Path(request["path"])
     if rules.denies(root) or _identity(root.lstat()) != tuple(request["root_identity"]):
         raise OSError(_UNSAFE)
-    flags = wcglob.BRACE | wcglob.GLOBSTAR | wcglob.MATCHBASE | wcglob.DOTMATCH
-    flags |= wcglob.NEGATE | wcglob.NEGATEALL | wcglob.CASE | wcglob.FORCEUNIX
     try:
-        selected = wcglob.compile(request["glob"], flags=flags, limit=256) if request["glob"] else None
+        selected = _compile_glob(request["glob"]) if request["glob"] else None
     except Exception as exc:
         raise _PatternError("search glob is invalid or exceeds its expansion budget") from exc
     budget = _Budget(request["max_files"], request["max_file_bytes"])
@@ -394,7 +442,7 @@ def _search_snapshot(request: dict[str, Any]) -> bytes:
         try:
             if is_dir:
                 snapshots.extend(_snapshots(directory, rules, request, budget, selected))
-            elif selected is None or selected.match(root.name):
+            elif selected is None or selected(root.name):
                 payload = _read_payload(directory, root.name, rules, budget)
                 if payload is not None and b"\x00" not in payload:
                     snapshots.append((root, payload))

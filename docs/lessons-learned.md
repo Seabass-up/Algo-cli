@@ -1,5 +1,47 @@
 # Lessons Learned
 
+## 2026-12-16: Bind image transport and task limits to the actual request
+
+The vision tool checked a model suffix but could still use a remote host.
+Require an explicit loopback endpoint, recognize case and surrounding
+whitespace on cloud tags, and disable environment proxies and redirects for
+local image requests. Only a direct operator command can opt into cloud
+vision. Test the actual client parameters, including typed PDF consumers.
+
+Flash context accounting reinterpreted adaptive budgets as stale settings,
+reporting a million tokens for a 32K request. Apply stale-setting handling
+once and never overwrite the Flash task budget with the native ceiling.
+Six regression cases failed before the repair. Local pytest on DeepSeek,
+context accounting, profiles, model info and PDF artifacts passed 140 tests
+afterward. These fixtures do not qualify a live provider.
+
+## 2026-12-16: Check the website lockfile even on CLI changes
+
+The local website job passed rendering and lint but failed `npm audit` on
+Vite 8.1.6 and nested semver 6/7 copies. Update Vite to 8.1.7 and refresh
+the affected semver lines to 6.3.2 and 7.8.6 without a forced upgrade.
+`npm audit --package-lock-only` reported zero vulnerabilities locally.
+Keep the full clean-install, build, test and audit gate: advisory data can
+change without a source change, and a clean audit does not test deployment.
+
+## 2026-12-16: Verify the stream boundary and the serialized tool list
+
+An Ollama stream could end without completing, and a cloud tag reached
+through a local daemon inherited a local context budget. Require a terminal
+event on framed streams, accept an omitted stop reason on explicit completion,
+and never replay a partial tool batch. Only a text cutoff can request a single
+tool-free continuation with verified overlap. Set task budgets independently
+of credential routing and keep explicit user choices.
+
+Adding the shell to the core schema can crowd out the mail route. Test both
+together and test explicit class restrictions separately. Catalog guidance
+belongs on catalog tasks; keep the privacy boundary on all tasks. Neither
+tool visibility nor a workload hint grants permission.
+
+Local `pytest tests/test_deepseek_runtime.py tests/test_context_accounting.py`
+went from 31 failures to 67 passes. These fixtures test request shape and
+failure handling, not hosted model quality or long-context recall.
+
 ## 2026-12-11: Keep reference metadata separate from routing permission
 
 Remote routing could include catalog candidates, and a local decision could
@@ -3886,9 +3928,17 @@ In a worktree that shares its repository with other local branches, the
 reachable-history scan reads those branches too and fails on work that is not
 part of the pull request.
 
-**Remaining risk:** Python 3.10 stays on `wcmatch` 10.2.1 until 3.10 support is
-dropped or upstream backports the fix. Windows and Linux runners cannot be
-reproduced on this machine; the local run uses macOS for every job.
+**2026-12-16 follow-up:** A separate `pip-audit --path` on the Python 3.10
+installation confirmed the remaining advisory. Replace that interpreter's
+unpatched matcher with bounded brace expansion, stdlib filename matching and
+iterative globstar handling. Keep the patched dependency on 3.11+. Verify the
+actual installed inventory, not just a requirements export: 60/60 installed
+packages audited with no skips or findings. Local protected search, search
+execution and path-policy pytest suites on 3.10 and 3.12 each passed 205
+tests with 2 skips. The glob tests cover ordinary and recursive patterns,
+negation and expansion limits, not every shell dialect or hosted OS. Keep the
+upper bound first: the source-binding test rejected the reversed spelling
+because it differed from the build backend's canonical requirement.
 
 ## 2026-11-24: The Test Suite Ran The Developer's Ollama CLI And Kept Opening The Ollama App
 

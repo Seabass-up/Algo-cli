@@ -2978,7 +2978,15 @@ def vision_describe(
         artifact_receipt: Session receipt returned by render_pdf_pages.
     """
 
+    from .model_routing import is_cloud_model_name
+
+    if is_cloud_model_name(model):
+        return "Error: use /vision --allow-cloud --model MODEL IMAGE directly to authorize a cloud image."
     load_runtime_env(override=True)
+    try:
+        vision_host = _gateway_upstream_host(None)
+    except ValueError:
+        return "Error: remote vision requires direct confirmation via /vision --allow-cloud --model MODEL IMAGE."
     if artifact_id is not None or artifact_page is not None or artifact_receipt is not None:
         if image_path or cwd is not None or artifact_id is None or artifact_page is None or artifact_receipt is None:
             return (
@@ -3006,7 +3014,8 @@ def vision_describe(
             )
         image = str(resolved)
     try:
-        response = active_ollama_client().chat(
+        # Use the exact endpoint just checked, without a second environment read.
+        response = Client(host=vision_host, trust_env=False, follow_redirects=False).chat(
             model=model,
             messages=[
                 {
@@ -3174,7 +3183,7 @@ def _slash_command_groups() -> dict[str, list[str]]:
             "algo-cli config auth chatgpt logout",
         ],
         "multimodal": [
-            "/vision [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]",
+            "/vision [--allow-cloud] [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]",
         ],
         "documents": ["/pdf [--pages N] [--chars N] PATH"],
         "memory": [

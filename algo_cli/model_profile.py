@@ -14,6 +14,7 @@ explicit ``/ctx``, ``/temp``, or ``/thinkevery`` always wins.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from . import model_info as _model_info_module
@@ -61,7 +62,37 @@ def _provider(cfg: Any) -> str:
         return "xai"
     if provider == "chatgpt":
         return "chatgpt"
-    return "cloud" if getattr(cfg, "cloud", False) else "local"
+    return "cloud" if (getattr(cfg, "cloud", False)
+                       or _model_info_module.is_cloud_model_name(getattr(cfg, "model", ""))) else "local"
+
+
+def flash_task_budget(task: str) -> int:
+    """Budget the active task, not a permanent change to the user's /ctx setting."""
+    if re.search(r"\b(?:extensive research|systematic review|literature review)\b", task, re.I):
+        return 524288
+    if re.search(r"\b(?:architecture|repository|codebase|whole project)\b", task, re.I):
+        return 262144
+    if re.search(r"\b(?:debug\w*|regression\w*|multi[- ]file|review|root cause|proof|investigat\w*)\b", task, re.I):
+        return 131072
+    if task and len(task) < 160 and not re.search(
+        r"\b(?:code|coding|test\w*|build|write|edit|fix|implement|file\w*|bug|refactor|run|script|python)\b", task, re.I
+    ):
+        return 32768
+    return 65536
+
+
+def flash_thinking(cfg: Any, model: str, info: dict[str, Any], budget: int, advice: str = "") -> bool | str:
+    levels = info.get("thinking_levels") or []
+    requested = cfg.ollama_reasoning_efforts.get(model, "auto")
+    if not cfg.show_thinking or requested == "off":
+        return False
+    if requested != "auto":
+        if requested not in levels or requested not in ("low", "high", "medium", "max"):
+            raise ValueError("Configured thinking effort unavailable; check /thinking efforts or select auto.")
+        return requested
+    # A model recommendation cannot raise authority, select max or change a user override.
+    level = "high" if budget >= 65536 or advice in ("standard", "deep") else "low"
+    return level if level in levels else _model_info_module.supports_thinking(info)
 
 
 def is_stale_remote_context_stamp(cfg: Any, current_ctx: int, native_ctx: int | None) -> bool:
@@ -73,7 +104,7 @@ def is_stale_remote_context_stamp(cfg: Any, current_ctx: int, native_ctx: int | 
     """
     return (
         getattr(cfg, "num_ctx_explicit", False) is not True
-        and _provider(cfg) in {"cloud", "xai", "chatgpt"}
+        and (_provider(cfg) in {"xai", "chatgpt"} or getattr(cfg, "cloud", False))
         and isinstance(native_ctx, int)
         and native_ctx > current_ctx > 0
         and current_ctx in REMOTE_CONTEXT_STAMPS
@@ -85,6 +116,9 @@ def promote_stale_remote_context(cfg: Any, model_info: dict[str, Any] | None) ->
 
     Does not persist. Callers that want disk updated must ``cfg.save()``.
     """
+    # Flash replaces stale stamps with a per-task budget, never a saved native window.
+    if _model_info_module.is_flash_cloud(getattr(cfg, "model", "")) and _provider(cfg) == "cloud":
+        return False
     current_ctx = int(getattr(cfg, "num_ctx", DEFAULT_NUM_CTX) or DEFAULT_NUM_CTX)
     native_ctx = _model_info_module.get_context_length(model_info or {})
     if not is_stale_remote_context_stamp(cfg, current_ctx, native_ctx):
@@ -129,7 +163,10 @@ def recommend_profile(cfg: Any, model_info: dict[str, Any] | None) -> ModelProfi
             note = "unknown model: conservative fallback defaults"
 
     if isinstance(native_ctx, int) and native_ctx > 0:
-        if provider == "local":
+        if provider == "cloud" and _model_info_module.is_flash_cloud(getattr(cfg, "model", "")):
+            num_ctx = min(native_ctx, getattr(cfg, "_flash_task_budget", 65536))
+            note = "Ollama Cloud: task budget capped by native context"
+        elif provider == "local":
             num_ctx = min(num_ctx, native_ctx)
             note = f"{note}; local allocation capped by native context"
         else:

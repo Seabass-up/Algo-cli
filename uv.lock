@@ -11,6 +11,7 @@ resolution-markers = [
 name = "algo-cli-runtime"
 source = { editable = "." }
 dependencies = [
+    { name = "bracex", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "cryptography" },
     { name = "keyring" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -20,8 +21,7 @@ dependencies = [
     { name = "prompt-toolkit" },
     { name = "rich" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
-    { name = "wcmatch", version = "10.2.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "wcmatch", version = "11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "wcmatch", marker = "python_full_version >= '3.11'" },
 ]
 
 [package.optional-dependencies]
@@ -51,6 +51,7 @@ supply-chain = [
 
 [package.metadata]
 requires-dist = [
+    { name = "bracex", marker = "python_full_version < '3.11'", specifier = ">=3.0.1,<4" },
     { name = "build", marker = "extra == 'release'", specifier = "==1.5.0" },
     { name = "cryptography", specifier = ">=44.0" },
     { name = "hatchling", marker = "extra == 'release'", specifier = "==1.31.0" },
@@ -68,7 +69,6 @@ requires-dist = [
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.0" },
     { name = "turbovec", marker = "extra == 'quantization'", specifier = ">=0.7" },
     { name = "twine", marker = "extra == 'release'", specifier = "==6.2.0" },
-    { name = "wcmatch", marker = "python_full_version < '3.11'", specifier = ">=10.2.1,<11" },
     { name = "wcmatch", marker = "python_full_version >= '3.11'", specifier = ">=11.2,<12" },
 ]
 provides-extras = ["dev", "pdf", "quantization", "release"]
@@ -1914,27 +1914,8 @@ wheels = [
 
 [[package]]
 name = "wcmatch"
-version = "10.2.1"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.11'",
-]
-dependencies = [
-    { name = "bracex", version = "3.0.1", source = { registry = "https://pypi.org/simple" } },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/11/15/dc61746d8c0852f6d711ad09c774b63cf7c8211aa49e30871ac3d342b7e2/wcmatch-10.2.1.tar.gz", hash = "sha256:ecac70a5c70e62ba854b78318d3a1408e8651f8f1c96e5837743b71aa6a4fb92", size = 132497, upload-time = "2026-07-02T17:21:48.484Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/ba/20b48eedeab5316bf9a502bb9eb7e3b1588bd61d0f565822fefa8f06e10b/wcmatch-10.2.1-py3-none-any.whl", hash = "sha256:2d775395b93f233af66690f62cb9d52b084ec159a31cc4084f4069d72f437acd", size = 39763, upload-time = "2026-07-02T17:21:47.134Z" },
-]
-
-[[package]]
-name = "wcmatch"
 version = "11.2"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.15'",
-    "python_full_version >= '3.11' and python_full_version < '3.15'",
-]
 dependencies = [
     { name = "bracex", version = "3.2.4", source = { registry = "https://pypi.org/simple" } },
 ]

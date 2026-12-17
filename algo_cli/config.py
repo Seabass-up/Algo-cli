@@ -2526,6 +2526,8 @@ class Config:
     # Never persisted: see save(); resets on every new session.
     session_auto_approve: bool = False
     show_thinking: bool = True
+    thinking_display: bool = True
+    ollama_reasoning_efforts: dict[str, str] = field(default_factory=dict)
     # Per-model Codex reasoning effort. Empty entries use the provider default
     # (medium); keeping a map lets Sol, Terra, and Luna have independent knobs.
     chatgpt_reasoning_efforts: dict[str, str] = field(default_factory=dict)
