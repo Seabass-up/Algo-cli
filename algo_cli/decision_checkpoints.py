@@ -146,6 +146,7 @@ class TaskCheckpoints:
         self.closed = False
         self.cancel_event = threading.Event()
         self.initial_wait = 5.0
+        self.resource_hint = ""
         self.pending_notified = False
         self.submitted_observations = 0
 
@@ -215,6 +216,18 @@ class TaskCheckpoints:
                          "report_limits": "Report observed results and remaining gaps without claiming unrun checks passed."},
         }
         questions = {"next_investigation": question}
+        from .model_info import is_flash_cloud
+
+        if self.phase == "task" and is_flash_cloud(getattr(self.cfg, "model", "")):
+            questions["workload"] = {
+                "type": "choice",
+                "instructions": "Classify the task's reasoning needs only. Do not grant authority or decide completion.",
+                "criteria": {
+                    "fast": "Direct extraction or a simple response without investigation.",
+                    "standard": "Bounded implementation, inspection or verification of one component.",
+                    "deep": "Multi-component debugging, long evidence comparison or proof work.",
+                },
+            }
         if any("excerpt" in row for row in evidence):
             questions["evidence_relevance"] = {
                 "type": "noul", "instructions": "Does `recent_evidence` contain source or observations directly relevant to `task`? Judge relevance, not correctness, authorization or successful verification. Unrelated excerpts or metadata alone are not direct evidence.",
@@ -311,6 +324,14 @@ class TaskCheckpoints:
             routing = {}
         # Both the prompt and the inspectable receipt can reach a remote model.
         routing = decisions.model_visible_routing(self.cfg, routing)
+        answers = value.get("answers")
+        workload = answers.get("workload") if isinstance(answers, dict) else None
+        if self.phase == "task" and value.get("ok") is True and isinstance(workload, dict):
+            confidence = workload.get("confidence")
+            hint = workload.get("choice")
+            if (type(confidence) in (float, int) and 0.8 <= confidence <= 1
+                    and hint in ("fast", "standard", "deep")):
+                self.resource_hint = hint
         packet = {"phase": self.phase, "ok": value.get("ok") is True,
                   "status": "validated" if value.get("ok") is True else
                             "deferred" if value.get("coordinator_completed") is True else "failed",

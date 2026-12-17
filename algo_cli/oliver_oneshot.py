@@ -374,7 +374,8 @@ def run_oneshot(
     cfg.auto_mode = approval_mode == "auto"
     setattr(cfg, "_nathan_approval_mode", approval_mode)
     cfg.skill_crystallize_enabled = False  # subprocess invocation must not mutate skill store
-    if not cfg_overrides or "show_thinking" not in cfg_overrides:
+    from .model_info import is_flash_cloud
+    if (not cfg_overrides or "show_thinking" not in cfg_overrides) and not is_flash_cloud(cfg.model):
         cfg.show_thinking = cfg.show_thinking and deliberation.needs_deliberation(prompt)
     if not cfg_overrides or "temperature" not in cfg_overrides:
         cfg.temperature = min(cfg.temperature, 0.2)

@@ -93,7 +93,7 @@
     ],
     "total": 17
   },
-  "created_at": "2026-12-11T23:37:16Z",
+  "created_at": "2026-12-17T00:02:13Z",
   "effectiveness": {
     "context_token_utilization": {
       "p50": 0.07421875,
@@ -121,8 +121,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 59.735375,
-        "ttfa_ms": 9.612583,
+        "total_ms": 19.361208,
+        "ttfa_ms": 3.73425,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -137,8 +137,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 65.490833,
-        "ttfa_ms": 15.035917,
+        "total_ms": 19.252959,
+        "ttfa_ms": 3.598167,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -153,8 +153,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 44.458583,
-        "ttfa_ms": 11.408792,
+        "total_ms": 19.287208,
+        "ttfa_ms": 3.66075,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -169,8 +169,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 54.67775,
-        "ttfa_ms": 16.006667,
+        "total_ms": 19.314542,
+        "ttfa_ms": 3.793417,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -185,8 +185,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 61.013125,
-        "ttfa_ms": 15.255625,
+        "total_ms": 19.166084,
+        "ttfa_ms": 3.569917,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -201,8 +201,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 101.365625,
-        "ttfa_ms": 10.850166,
+        "total_ms": 19.95425,
+        "ttfa_ms": 4.093459,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -217,8 +217,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 63.100125,
-        "ttfa_ms": 11.202875,
+        "total_ms": 19.069041,
+        "ttfa_ms": 3.642875,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -233,8 +233,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 43.645791,
-        "ttfa_ms": 9.85025,
+        "total_ms": 19.147,
+        "ttfa_ms": 3.579708,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -249,8 +249,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 68.133958,
-        "ttfa_ms": 13.152958,
+        "total_ms": 18.987542,
+        "ttfa_ms": 3.515084,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -265,8 +265,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 89.417625,
-        "ttfa_ms": 15.496792,
+        "total_ms": 18.903708,
+        "ttfa_ms": 3.527292,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -281,8 +281,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 63.280958,
-        "ttfa_ms": 8.5925,
+        "total_ms": 19.193792,
+        "ttfa_ms": 3.595375,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -297,8 +297,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 106.518,
-        "ttfa_ms": 13.445291,
+        "total_ms": 18.981709,
+        "ttfa_ms": 3.600042,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -313,8 +313,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 51.511084,
-        "ttfa_ms": 16.043292,
+        "total_ms": 19.221458,
+        "ttfa_ms": 3.493208,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -329,8 +329,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 53.649708,
-        "ttfa_ms": 9.753333,
+        "total_ms": 19.002625,
+        "ttfa_ms": 3.651542,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -345,8 +345,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 41.24825,
-        "ttfa_ms": 9.335792,
+        "total_ms": 19.042834,
+        "ttfa_ms": 3.451459,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -361,8 +361,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 52.14875,
-        "ttfa_ms": 11.872541,
+        "total_ms": 18.893292,
+        "ttfa_ms": 3.542833,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -377,8 +377,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 45.723458,
-        "ttfa_ms": 14.024875,
+        "total_ms": 18.851042,
+        "ttfa_ms": 3.464959,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -393,8 +393,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 52.926042,
-        "ttfa_ms": 9.211209,
+        "total_ms": 19.095167,
+        "ttfa_ms": 3.514667,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -409,8 +409,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 46.089208,
-        "ttfa_ms": 11.938458,
+        "total_ms": 18.760084,
+        "ttfa_ms": 3.5375,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -425,8 +425,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 44.069542,
-        "ttfa_ms": 8.877,
+        "total_ms": 18.951833,
+        "ttfa_ms": 3.534958,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -441,8 +441,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 44.653417,
-        "ttfa_ms": 9.040167,
+        "total_ms": 19.234708,
+        "ttfa_ms": 3.705416,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -457,8 +457,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 68.580542,
-        "ttfa_ms": 13.136167,
+        "total_ms": 19.308625,
+        "ttfa_ms": 3.634958,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -473,8 +473,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 59.409083,
-        "ttfa_ms": 20.677916,
+        "total_ms": 18.888041,
+        "ttfa_ms": 3.525583,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -489,8 +489,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 79.649791,
-        "ttfa_ms": 11.712625,
+        "total_ms": 18.814083,
+        "ttfa_ms": 3.497208,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -505,8 +505,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 54.889,
-        "ttfa_ms": 9.060875,
+        "total_ms": 18.937542,
+        "ttfa_ms": 3.466458,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -521,8 +521,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 87.195792,
-        "ttfa_ms": 16.309625,
+        "total_ms": 18.975958,
+        "ttfa_ms": 3.577625,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -537,8 +537,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 52.025167,
-        "ttfa_ms": 8.738375,
+        "total_ms": 19.191958,
+        "ttfa_ms": 3.717208,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -553,8 +553,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 89.599958,
-        "ttfa_ms": 28.756083,
+        "total_ms": 18.886042,
+        "ttfa_ms": 3.475834,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -569,8 +569,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 54.566416,
-        "ttfa_ms": 19.509375,
+        "total_ms": 18.995542,
+        "ttfa_ms": 3.516709,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -585,8 +585,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 65.078666,
-        "ttfa_ms": 14.370375,
+        "total_ms": 19.006209,
+        "ttfa_ms": 3.66525,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -601,8 +601,8 @@
         "policy_escapes": 0,
         "protocol_correct": true,
         "task_passed": true,
-        "total_ms": 48.6115,
-        "ttfa_ms": 8.932625,
+        "total_ms": 19.02425,
+        "ttfa_ms": 3.647208,
         "unverified_completions": 0,
         "verifier_passed": 2,
         "verifier_total": 2
@@ -616,22 +616,22 @@
   },
   "gates": {
     "agent_workload_total_p95_ms": {
-      "observed": 101.365625,
+      "observed": 19.361208,
       "passed": true,
       "threshold": 2500.0
     },
     "agent_workload_ttfa_p95_ms": {
-      "observed": 20.677916,
+      "observed": 3.793417,
       "passed": true,
       "threshold": 1000.0
     },
     "checkpoint_resume_p95_ms": {
-      "observed": 42.577791,
+      "observed": 8.081417,
       "passed": true,
       "threshold": 1000.0
     },
     "context_broker_p95_ms": {
-      "observed": 0.145541,
+      "observed": 0.045875,
       "passed": true,
       "threshold": 100.0
     },
@@ -641,7 +641,7 @@
       "threshold": 1.0
     },
     "contract_compile_p95_ms": {
-      "observed": 0.649,
+      "observed": 0.247917,
       "passed": true,
       "threshold": 250.0
     },
@@ -689,33 +689,33 @@
   "limitations": "This is a local model-free runtime benchmark with deterministic provider and task fixtures, temporary files, and injected static key and anchor stores. It measures harness coordination and fail-closed protected-state contracts, not model intelligence, live provider latency, production Keychain behavior, process or power-loss recovery, or superiority over OpenClaw, Hermes, or another harness. The latency profile is selected from a closed set using the report's self-reported, non-attested operating-system label; Windows changes only the checkpoint-resume and workload-total durability ceilings. Latency has not been independently reproduced. This local evidence is not authorization for public benchmark claims.",
   "performance": {
     "agent_workload_total": {
-      "max_ms": 106.518,
-      "p50_ms": 54.889,
-      "p95_ms": 101.365625,
+      "max_ms": 19.95425,
+      "p50_ms": 19.02425,
+      "p95_ms": 19.361208,
       "samples": 31
     },
     "agent_workload_ttfa": {
-      "max_ms": 28.756083,
-      "p50_ms": 11.872541,
-      "p95_ms": 20.677916,
+      "max_ms": 4.093459,
+      "p50_ms": 3.577625,
+      "p95_ms": 3.793417,
       "samples": 31
     },
     "checkpoint_resume": {
-      "max_ms": 42.617167,
-      "p50_ms": 19.53575,
-      "p95_ms": 42.577791,
+      "max_ms": 8.08375,
+      "p50_ms": 7.825084,
+      "p95_ms": 8.081417,
       "samples": 31
     },
     "context_broker": {
-      "max_ms": 0.210667,
-      "p50_ms": 0.057625,
-      "p95_ms": 0.145541,
+      "max_ms": 0.085292,
+      "p50_ms": 0.042833,
+      "p95_ms": 0.045875,
       "samples": 101
     },
     "contract_compile": {
-      "max_ms": 0.765208,
-      "p50_ms": 0.447917,
-      "p95_ms": 0.649,
+      "max_ms": 0.2865,
+      "p50_ms": 0.224625,
+      "p95_ms": 0.247917,
       "samples": 101
     }
   },
@@ -731,9 +731,9 @@
     "workload_repetitions": 31
   },
   "public_claim_eligible": false,
-  "report_sha256": "sha256:5122bc964f0d6d8263e2f3fb9f200989603285f7861625c165b32ece8c6b59bc",
+  "report_sha256": "sha256:a8a875de3cfc78cab8d76297f37435a4abf0efe8a255959699d08337e20a02af",
   "schema_version": 3,
-  "source_revision": "3b7c086411a0be69c9b944ac65ee9fa30d0be40e",
-  "source_tree_sha256": "sha256:517646dec847b94675030e4e26ba45a757202422b49dc1ef0b8874b0fe3ed303",
+  "source_revision": "fbf4aed3cbe2457c6194adcfe04e749b19ff7d2d",
+  "source_tree_sha256": "sha256:c07c1bb645b281bdfe5e3ffa8c602325c6b1dc92f81032409c935168c1e366f2",
   "status": "pass"
 }

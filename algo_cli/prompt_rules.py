@@ -47,9 +47,11 @@ def catalog_guidance(config_dir: Path | None = None) -> str:
     from .config import CONFIG_DIR
 
     return (
-        f"Read/update {(config_dir or CONFIG_DIR) / 'ALGO.md'}: "
-        "algorithm_catalog_read/algorithm_catalog_edit, not filesystem tools. "
-        "Generated views: read only. docs/ALGO.md: empty public template. "
+        f"Private reference {(config_dir or CONFIG_DIR) / 'ALGO.md'}: "
+        "Prefer harness_search then harness_read by stable ID. Use algorithm_catalog_read for bounded pages, "
+        "not filesystem tools. Proposed entries are not verified. Generated views are read only; "
+        "update canonical topics and rebuild instead. Use algorithm_catalog_edit only on an editable owner catalog. "
+        "docs/ALGO.md: empty public template. "
         "Never publish the user's catalog or custom kernels."
     )
 

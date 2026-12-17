@@ -1,5 +1,23 @@
 # Lessons Learned
 
+## 2026-12-16: Verify the stream boundary and the serialized tool list
+
+An Ollama stream could end without completing, and a cloud tag reached
+through a local daemon inherited a local context budget. Require a terminal
+event on framed streams, accept an omitted stop reason on explicit completion,
+and never replay a partial tool batch. Only a text cutoff can request a single
+tool-free continuation with verified overlap. Set task budgets independently
+of credential routing and keep explicit user choices.
+
+Adding the shell to the core schema can crowd out the mail route. Test both
+together and test explicit class restrictions separately. Catalog guidance
+belongs on catalog tasks; keep the privacy boundary on all tasks. Neither
+tool visibility nor a workload hint grants permission.
+
+Local `pytest tests/test_deepseek_runtime.py tests/test_context_accounting.py`
+went from 31 failures to 67 passes. These fixtures test request shape and
+failure handling, not hosted model quality or long-context recall.
+
 ## 2026-12-11: Keep reference metadata separate from routing permission
 
 Remote routing could include catalog candidates, and a local decision could
