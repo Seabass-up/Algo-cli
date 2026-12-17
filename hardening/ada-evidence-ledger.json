@@ -4781,6 +4781,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:f9e85775f43b4e828a62f20e087c9f9060e2f3d97cd65c3c956852a9253c9274",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:37086623974f626c13fbd68c8fa0c2516839eca5eb91963e7bd21527b17d718a",
+          "timestamp": "2026-12-17T17:26:12Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "PR 99 native CLI-Anything reconciliation on public main; frozen source sha256:4499556c61815221a3bd55d3f32b3b42b16180d37e4a62ab45b37961d0806587",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8163,6 +8172,24 @@
           "timestamp": "2026-12-17T17:08:12Z",
           "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
           "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:e8cbf5716b982af4070c08a37391a98a919572745e243bea7397b230aa314c1c",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:37086623974f626c13fbd68c8fa0c2516839eca5eb91963e7bd21527b17d718a",
+          "timestamp": "2026-12-17T17:26:12Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "PR 99 native CLI-Anything reconciliation on public main; frozen source sha256:4499556c61815221a3bd55d3f32b3b42b16180d37e4a62ab45b37961d0806587",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:db4060a2747771d9ed54bdf355e28bf8a5cd806a9c630da86c35b24f7855c488",
+          "timestamp": "2026-12-17T17:26:12Z",
+          "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
+          "scope": "PR 99 native CLI-Anything reconciliation on public main; frozen source sha256:343117bf5f92099f2c85201678205b69d17a8443e7f6710c3cba9d0068e24e0d",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]

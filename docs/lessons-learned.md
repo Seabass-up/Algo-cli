@@ -1,6 +1,32 @@
 # Lessons Learned
 
 
+
+## 2026-12-17: Preserve adapter process outcomes across Python versions
+
+The original CLI-Anything regression expected the Python JSON encoder to
+raise on a deeply nested parsed result. The reconciled Python 3.12 run
+accepted that result instead, so the envelope omitted the intended
+`parsed_result_omitted` marker. Bound parsed adapter results to depth 64 before
+serialization. Retain the process status, invocation, output and side-effect
+metadata when omitting the parsed value. Keep approval, safe mode and the
+Continuum execution boundary in force. A process outcome still does not
+verify application state.
+The newer main also treats an explicit shell-only declaration as a strict
+tool boundary. Keep adapter execution and package management in the separate
+`cli-anything` class so shell-only prompts keep their existing surface and
+adapter tools remain explicitly selectable. Underlying shell, network and
+approval checks still apply to selection and execution.
+
+After PR #98 merged, retain the current main ledger and regenerate Nathan,
+M8 and M9 records for the CLI-Anything source and regression corpus. The
+focused local checks passed 151 tests on Python 3.12 and 114 adapter and
+routing tests on Python 3.10. Those cases cover fixture execution and policy, not live
+third-party package changes or external containment.
+The refreshed Nathan report passed 17 checks and 31 workloads. M8
+recorded nine local passes and five external blockers, with zero local
+failures. The M9 audit and hardening gate verified the resulting records.
+
 ## 2026-12-17: Reconcile the public QC stack on the current main
 
 The November QC branch conflicted with the newer Go pin, website lock,
@@ -4096,3 +4122,40 @@ string; one fixture holds only the major.
 
 Never include credentials, personal state, raw sensitive logs, or unsupported
 success claims. A failed check remains a failed check even after later recovery.
+
+## 2026-11-14: Keep Native Adapter Discovery Separate From Code Execution
+
+**Gap and cause:** Installed CLI-Anything adapters had no native agent tool
+surface. A generic subprocess wrapper would incorrectly treat help/imports as
+observation or bypass existing process policy. Package-manager environments can
+also install successfully without exposing a command on the agent's PATH.
+
+**Implementation:** Add bounded offline discovery plus gated adapter execution
+and single-adapter installation/update. Use the same host-only bin-directory
+setting for discovery, command resolution and child PATH. Native approval,
+capability and protected-memory checks remain authoritative, including for help
+and package changes. Require an exact harness catalog entry before installation;
+never silently install an unrelated public CLI. Automatic install-on-missing is
+explicit in the tool contract; existing adapters update only when requested.
+
+**Prevention:** Preserve possible effects after partial failures, output errors,
+cancellation or package changes. A process exit is not application verification.
+Fixture package tests are not live installation or immutable-source qualification.
+Keep the frozen source and test corpus unchanged during qualification; reject and
+rerun a changed source rather than relabeling old reports. Extract public deltas
+without private ancestors, modules, tests, catalogs or owner-specific delivery
+records. Re-execute local CI and artifact scans on the public source before review.
+No watchdog, permission, hosted-CI or publication policy is changed.
+
+**Verification on the original November source:** The full Python suite passes 8,007
+tests with 45 skips and 72.74% branch-aware coverage. Python 3.10 affected
+paths pass 277 tests with 26 skips; its dependency audit covers all 47 installed
+distributions with no known vulnerabilities. Ruff, 82-file mypy, compilation,
+installed/source parity, Python dependency audit, website build/23 tests/lint
+and npm audit pass. Go race/vet/vulnerability checks, Rust tests/format/clippy/
+audit, Swift's 89 tests and release build pass. Source, wheel and sdist privacy
+scans pass. A scripted console-entry fixture advertises, invokes and consumes
+native discovery without executing the adapter. Nathan passes 17 checks/31
+workloads; M8 passes nine local metrics and retains five external blockers;
+M9 accepts the fresh producer bindings. These are local and fixture results,
+not hosted-platform, real package-change or protected-process qualification.
