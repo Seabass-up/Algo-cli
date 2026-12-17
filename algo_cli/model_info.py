@@ -14,6 +14,8 @@ import subprocess
 import time
 from typing import Any
 
+from ollama import Client, ShowResponse
+
 from .config import CONFIG_DIR, _atomic_write_text
 from .model_aliases import normalize_codex_model
 
@@ -196,6 +198,15 @@ def fetch_model_info_from_cli(model: str, *, cloud: bool = False) -> dict[str, A
     return None
 
 
+def is_flash_cloud(model: str) -> bool:
+    return model.casefold().partition(":")[0] == "deepseek-v4.1-flash" and is_cloud_model_name(model)
+
+
+class _CapabilityResponse(ShowResponse):
+    # Older Python SDKs discard the server's named thinking levels.
+    thinking: dict[str, Any] | None = None
+
+
 def _normalize_sdk_show(response: Any, model: str) -> dict[str, Any]:
     details = _get(response, "details")
     raw_info = _get(response, "model_info") or {}
@@ -208,6 +219,11 @@ def _normalize_sdk_show(response: Any, model: str) -> dict[str, Any]:
     family = str(_get(details, "family") or "").lower()
     families_raw = _get(details, "families") or []
     families = [str(f).lower() for f in families_raw]
+    caps_raw = _get(response, "capabilities") or []
+    sdk_caps = {str(c).lower() for c in caps_raw} if isinstance(caps_raw, (list, tuple, set)) else set()
+    thinking = _get(response, "thinking")
+    values = thinking.get("values") if isinstance(thinking, dict) else None
+    levels = [v for v in values if isinstance(v, str) and v in ("low", "medium", "high", "max")] if isinstance(values, list) else []
 
     return {
         "name": model,
@@ -216,9 +232,11 @@ def _normalize_sdk_show(response: Any, model: str) -> dict[str, Any]:
         "parameter_size": str(_get(details, "parameter_size") or ""),
         "quantization": str(_get(details, "quantization_level") or ""),
         "context_length": _context_length(raw_info),
-        "supports_thinking": family in _THINKING_FAMILIES,
-        "supports_vision": bool(_VISION_FAMILIES & set(families)),
-        "supports_tools": True,
+        "supports_thinking": "thinking" in sdk_caps or family in _THINKING_FAMILIES,
+        "thinking_levels": levels,
+        "thinking_default": thinking.get("default") if levels and thinking.get("default") in levels else None,
+        "supports_vision": "vision" in sdk_caps or bool(_VISION_FAMILIES & set(families)),
+        "supports_tools": "tools" in sdk_caps if sdk_caps else True,
         "fetched_at": time.time(),
         "source": "ollama-sdk",
     }
@@ -241,7 +259,10 @@ def fetch_model_info(client: Any | None, model: str, *, cloud: bool = False) -> 
     info: dict[str, Any] | None = None
     if client is not None:
         try:
-            response = client.show(model)
+            if is_flash_cloud(model) and isinstance(client, Client) and hasattr(client, "_request"):
+                response = client._request(_CapabilityResponse, "POST", "/api/show", json={"model": model})
+            else:
+                response = client.show(model)
             info = _normalize_sdk_show(response, model)
         except Exception as exc:
             info = {"name": model, "error": str(exc), "fetched_at": time.time()}
@@ -290,7 +311,8 @@ def save_model_info(model: str, info: dict[str, Any]) -> None:
 def ensure_model_info(client: Any, model: str, *, cloud: bool = False) -> dict[str, Any]:
     """Return cached model info, fetching via ollama show / SDK if needed."""
     info = load_model_info(model)
-    if info and "error" not in info and get_context_length(info):
+    if (info and "error" not in info and get_context_length(info)
+            and not (is_flash_cloud(model) and "thinking_levels" not in info)):
         return merge_model_hints(info, model, cloud=cloud)
     info = fetch_model_info(client, model, cloud=cloud)
     if "error" not in info and get_context_length(info):
@@ -461,7 +483,7 @@ def resolve_model_info(cfg: Any, client: Any | None) -> dict[str, Any]:
 
 
 def is_cloud_model_name(name: str) -> bool:
-    lowered = (name or "").lower()
+    lowered = (name or "").strip().lower()
     return lowered.endswith(":cloud") or lowered.endswith("-cloud") or ":cloud-" in lowered
 
 
@@ -489,7 +511,9 @@ def effective_context_limits(
     native = get_context_length(model_info or {})
     if native is None:
         return cfg_limit, None
-    if native > cfg_limit:
+    # Adaptive limits already account for stale settings. The resulting task
+    # budget can itself match a historical stamp and must not be promoted.
+    if native > cfg_limit and not getattr(cfg, "model_adaptive", False):
         try:
             from . import model_profile as _model_profile
 

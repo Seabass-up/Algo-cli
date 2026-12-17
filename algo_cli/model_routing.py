@@ -38,7 +38,7 @@ def routes_to_chatgpt(cfg: Config, model: str | None = None) -> bool:
 
 
 def is_cloud_model_name(name: str) -> bool:
-    return name.endswith(":cloud") or name.endswith("-cloud") or ":cloud-" in name
+    return _model_info_module.is_cloud_model_name(name)
 
 
 def runtime_mode_label(cfg: Config) -> str:

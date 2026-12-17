@@ -162,6 +162,12 @@ NULL_REDIRECTION_RE = re.compile(r"\b\d?\s*>{1,2}\s*(?:\$null\b|nul\b|/dev/null\
 _GIT_EXECUTABLE_RE = re.compile(r"(?:^|[\\/])git(?:\.exe)?$", re.IGNORECASE)
 _GIT_TEXT_RE = re.compile(r"(?<![\w-])git(?:\.exe)?(?:\s|$)", re.IGNORECASE)
 _GIT_PARSE_MAX_CHARS = 32_768
+# GIT_CONFIG_COUNT/GIT_CONFIG_KEY_n, GIT_EXTERNAL_DIFF, GIT_SSH_COMMAND and similar make Git
+# run a helper even for read-only subcommands, exactly like `git -c core.fsmonitor=...`.
+_GIT_ENV_ASSIGNMENT_RE = re.compile(r"^(GIT_[A-Z0-9_]+)=(.*)$", re.IGNORECASE | re.DOTALL)
+_GIT_SAFE_ENV_ASSIGNMENTS = frozenset(
+    {("GIT_PAGER", "cat"), ("GIT_TERMINAL_PROMPT", "0"), ("GIT_OPTIONAL_LOCKS", "0")}
+)
 _GIT_PARSE_MAX_TOKENS = 512
 _GIT_PARSE_MAX_GLOBAL_OPTIONS = 32
 _GIT_PARSE_MAX_READ_ONLY_OPTIONS = 128
@@ -421,8 +427,17 @@ def _git_invocation_mutates(tokens: list[str], git_index: int) -> bool:
             index += 1
             if index >= len(tokens) or _is_shell_control_token(tokens[index]) or not tokens[index]:
                 return True
-            if token == "-c" and ("=" not in tokens[index] or tokens[index].startswith("=")):
-                return True
+            if token == "-c":
+                if "=" not in tokens[index] or tokens[index].startswith("="):
+                    return True
+                cfg_key = tokens[index].split("=", 1)[0].strip().lower()
+                if cfg_key not in {
+                    "color.ui", "color.diff", "color.status", "color.branch",
+                    "core.quotepath", "core.autocrlf", "diff.algorithm",
+                    "diff.renames", "log.date", "status.showuntrackedfiles",
+                    "advice.detachedhead",
+                }:
+                    return True
             index += 1
         else:
             equals_option = _git_global_equals_option(token)
@@ -431,7 +446,7 @@ def _git_invocation_mutates(tokens: list[str], git_index: int) -> bool:
                 option, value = equals_option
                 if not value:
                     return True
-                if option == "--config-env" and ("=" not in value or value.startswith("=") or value.endswith("=")):
+                if option == "--config-env":
                     return True
                 index += 1
             elif token.startswith("-"):
@@ -465,11 +480,22 @@ def _git_invocation_mutates(tokens: list[str], git_index: int) -> bool:
     return global_options > 0
 
 
+def _git_env_assignment_is_unsafe(token: str) -> bool:
+    match = _GIT_ENV_ASSIGNMENT_RE.match(token)
+    if match is None:
+        return False
+    return (match.group(1).upper(), match.group(2)) not in _GIT_SAFE_ENV_ASSIGNMENTS
+
+
 def _git_command_mutates_workspace(command: str, *, _depth: int = 0) -> bool:
     if not _GIT_TEXT_RE.search(command):
         return False
     tokens = _tokenize_shell_for_git(command)
     if tokens is None:
+        return True
+    if any(_GIT_EXECUTABLE_RE.search(token) for token in tokens) and any(
+        _git_env_assignment_is_unsafe(token) for token in tokens
+    ):
         return True
     for index, token in enumerate(tokens):
         if _GIT_EXECUTABLE_RE.search(token) and _git_invocation_mutates(tokens, index):
@@ -2953,7 +2979,15 @@ def vision_describe(
         artifact_receipt: Session receipt returned by render_pdf_pages.
     """
 
+    from .model_routing import is_cloud_model_name
+
+    if is_cloud_model_name(model):
+        return "Error: use /vision --allow-cloud --model MODEL IMAGE directly to authorize a cloud image."
     load_runtime_env(override=True)
+    try:
+        vision_host = _gateway_upstream_host(None)
+    except ValueError:
+        return "Error: remote vision requires direct confirmation via /vision --allow-cloud --model MODEL IMAGE."
     if artifact_id is not None or artifact_page is not None or artifact_receipt is not None:
         if image_path or cwd is not None or artifact_id is None or artifact_page is None or artifact_receipt is None:
             return (
@@ -2981,7 +3015,8 @@ def vision_describe(
             )
         image = str(resolved)
     try:
-        response = active_ollama_client().chat(
+        # Use the exact endpoint just checked, without a second environment read.
+        response = Client(host=vision_host, trust_env=False, follow_redirects=False).chat(
             model=model,
             messages=[
                 {
@@ -3149,7 +3184,7 @@ def _slash_command_groups() -> dict[str, list[str]]:
             "algo-cli config auth chatgpt logout",
         ],
         "multimodal": [
-            "/vision [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]",
+            "/vision [--allow-cloud] [--model MODEL] [--prompt TEXT] IMAGE [QUESTION]",
         ],
         "documents": ["/pdf [--pages N] [--chars N] PATH"],
         "memory": [

@@ -2526,6 +2526,8 @@ class Config:
     # Never persisted: see save(); resets on every new session.
     session_auto_approve: bool = False
     show_thinking: bool = True
+    thinking_display: bool = True
+    ollama_reasoning_efforts: dict[str, str] = field(default_factory=dict)
     # Per-model Codex reasoning effort. Empty entries use the provider default
     # (medium); keeping a map lets Sol, Terra, and Luna have independent knobs.
     chatgpt_reasoning_efforts: dict[str, str] = field(default_factory=dict)
@@ -2555,6 +2557,7 @@ class Config:
     decision_router_min_margin: float = 0.15
     decision_router_min_fit: float = 0.8
     decision_router_timeout_seconds: float = 15.0
+    decision_share_reference_metadata: bool = False
     decision_readiness_ttl_seconds: float = 5.0
     decision_initial_wait_seconds: float = 5.0
     decision_checkpoints_enabled: bool = True

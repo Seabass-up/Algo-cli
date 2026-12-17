@@ -30,13 +30,13 @@ from scripts.oliver_smoke_wheel_install import (  # noqa: E402
 )
 
 
-BASELINE_VERSION = "0.20.1"
+BASELINE_VERSION = "0.20.4"
 BASELINE_URL = (
-    "https://files.pythonhosted.org/packages/90/f0/15ab38b13ff4b71d209428b001edb74368d9a46a392bd92cb8a782c23379/"
-    "algo_cli_runtime-0.20.1-py3-none-any.whl"
+    "https://files.pythonhosted.org/packages/65/80/5dbbd455fb3918c145c96e4bbe5f78c42264c59c5296f2d86cb99376ad43/"
+    "algo_cli_runtime-0.20.4-py3-none-any.whl"
 )
-BASELINE_SHA256 = "5c897032c12cf2be568059e3c3ecf70681e25615358f01cfe82d50da9fd260cd"
-BASELINE_SIZE = 1_317_884
+BASELINE_SHA256 = "19ad9ba36d6045508842a3a1fda4bcf4d663437279436fe916c27fdebe316696"
+BASELINE_SIZE = 1_397_508
 WHEEL_PACKAGES = frozenset({"algo_cli", "ollama_cli"})
 EXCLUDED_MODULES = frozenset(
     {

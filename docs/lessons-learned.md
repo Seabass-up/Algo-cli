@@ -1,80 +1,169 @@
 # Lessons Learned
 
-## 2026-11-14: Keep Native Adapter Discovery Separate From Code Execution
 
-**Gap and cause:** Installed CLI-Anything adapters had no native agent tool
-surface. A generic subprocess wrapper would incorrectly treat help/imports as
-observation or bypass existing process policy. Package-manager environments can
-also install successfully without exposing a command on the agent's PATH.
 
-**Implementation:** Add bounded offline discovery plus gated adapter execution
-and single-adapter installation/update. Use the same host-only bin-directory
-setting for discovery, command resolution and child PATH. Native approval,
-capability and protected-memory checks remain authoritative, including for help
-and package changes. Require an exact harness catalog entry before installation;
-never silently install an unrelated public CLI. Automatic install-on-missing is
-explicit in the tool contract; existing adapters update only when requested.
+## 2026-12-17: Preserve adapter process outcomes across Python versions
 
-**Prevention:** Preserve possible effects after partial failures, output errors,
-cancellation or package changes. A process exit is not application verification.
-Fixture package tests are not live installation or immutable-source qualification.
-Keep the frozen source and test corpus unchanged during qualification; reject and
-rerun a changed source rather than relabeling old reports. Extract public deltas
-without private ancestors, modules, tests, catalogs or owner-specific delivery
-records. Re-execute local CI and artifact scans on the public source before review.
-No watchdog, permission, hosted-CI or publication policy is changed.
+The original CLI-Anything regression expected the Python JSON encoder to
+raise on a deeply nested parsed result. The reconciled Python 3.12 run
+accepted that result instead, so the envelope omitted the intended
+`parsed_result_omitted` marker. Bound parsed adapter results to depth 64 before
+serialization. Retain the process status, invocation, output and side-effect
+metadata when omitting the parsed value. Keep approval, safe mode and the
+Continuum execution boundary in force. A process outcome still does not
+verify application state.
+The newer main also treats an explicit shell-only declaration as a strict
+tool boundary. Keep adapter execution and package management in the separate
+`cli-anything` class so shell-only prompts keep their existing surface and
+adapter tools remain explicitly selectable. Underlying shell, network and
+approval checks still apply to selection and execution.
 
-**Executed public-source verification:** The full Python suite passes 8,007
-tests with 45 skips and 72.74% branch-aware coverage. Python 3.10 affected
-paths pass 277 tests with 26 skips; its dependency audit covers all 47 installed
-distributions with no known vulnerabilities. Ruff, 82-file mypy, compilation,
-installed/source parity, Python dependency audit, website build/23 tests/lint
-and npm audit pass. Go race/vet/vulnerability checks, Rust tests/format/clippy/
-audit, Swift's 89 tests and release build pass. Source, wheel and sdist privacy
-scans pass. A scripted console-entry fixture advertises, invokes and consumes
-native discovery without executing the adapter. Nathan passes 17 checks/31
-workloads; M8 passes nine local metrics and retains five external blockers;
-M9 accepts the fresh producer bindings. These are local and fixture results,
-not hosted-platform, real package-change or protected-process qualification.
+After PR #98 merged, retain the current main ledger and regenerate Nathan,
+M8 and M9 records for the CLI-Anything source and regression corpus. The
+focused local checks passed 151 tests on Python 3.12 and 114 adapter and
+routing tests on Python 3.10. Those cases cover fixture execution and policy, not live
+third-party package changes or external containment.
+The refreshed Nathan report passed 17 checks and 31 workloads. M8
+recorded nine local passes and five external blockers, with zero local
+failures. The M9 audit and hardening gate verified the resulting records.
 
-## 2026-11-14: Validate Boundaries And Qualify Public Source Separately
+## 2026-12-17: Reconcile the public QC stack on the current main
 
-**Confirmed causes:** Decider normalization accessed `.items()` before checking
-the native answer container and its question IDs. Diagnostics treated a successful
-metadata lookup as proof of provider readiness. The website contained affected
-top-level and plugin-vendored RSC packages; Go's module and CI pins selected a
-toolchain flagged by the dependency audit.
+The November QC branch conflicted with the newer Go pin, website lock,
+and local qualification receipts. On current main, malformed Decider answers
+could still escape normalization as an exception or lose their typed error.
+Diagnostics treated a successful status call as provider availability even
+when its own flags reported a disabled or unprobed provider. The RSC plugin
+imported its bundled server copy, so updating the top-level RSC dependency
+alone left that import on 19.2.6.
 
-**Repair:** Reject malformed native answer containers, IDs and answer objects
-before normalization while retaining valid native uncertainty separately. Explicit
-false readiness wins over positive flags; unprobed availability remains null and
-status does not silently contact a remote provider. Align React, React DOM and RSC
-to 19.3.1 and the RSC plugin to 0.5.38, testing its actual vendored package and
-import. Align both Go toolchain pins to 1.26.11 without changing watchdog logic.
+Keep Go 1.26.12 in the module, workflow, and gate assertions. Validate native
+answer containers, IDs and objects before normalization, preserving valid
+native uncertainty. Preserve explicit false and unprobed availability, and
+keep diagnostics free of remote inference. Align React, React DOM, RSC and
+the plugin's actual bundled server at 19.3.1 with plugin 0.5.38. Retain
+main's independent lock updates and verify the plugin's import in the website
+regression. Regenerate M8 and Nathan evidence from the resolved sources,
+append its digests, and rebuild the M9 audit without closing external gates.
 
-**Verification:** Local Ruff, the 80-file mypy contract, compilation and installed
-source parity pass. Website build/23 tests/lint and npm audit pass with zero
-advisories; Go race/vet/vulnerability checks and Rust tests/format/clippy/audit
-pass. The public regression file contains 19 cases, including conflicting
-readiness flags, remote status without network access, valid native uncertainty
-and malformed answer boundaries. The exact public-source full suite passes
-7,929 tests with 45 platform skips and 72.67% branch-aware coverage. Python 3.10
-affected paths pass 96 cases; the audit matches all 47 installed distributions
-with no skipped packages or known vulnerabilities. Swift's three test runners
-pass 89 tests total and release compilation passes. Source, wheel and sdist
-privacy scans pass. Nathan passes 17 probes/31 workloads; M8 passes nine local
-metrics and retains five external blockers, with no local failures; M9 accepts
-fresh producer bindings. These are local results, not hosted-platform acceptance.
+Local verification: 95 focused Python tests each on 3.10 and 3.12; 23 website
+tests plus frozen install, lint, build, and zero npm audit findings; Go race
+tests at 70.6% coverage, vet, and no govulncheck findings; nine Rust tests and
+85 Swift tests. Native ad-hoc probes do not establish production signing or
+hosted browser qualification. The Python 3.10 third-party audit covered all
+45 installed external distributions. The unpublished project wheel was
+checked separately by the package and installed-source checks. The first M8
+attempt also inherited Git config overrides from the desktop shell. The
+workspace-verification guard correctly rejected a fixture under those
+overrides, including on clean main. Reproduce the CI environment for local
+test subprocesses without inheriting Git config overrides; keep the guard.
+M8 requalification recorded nine local passes and five external blockers.
+Nathan recorded 17 correctness passes and 31 workloads. M9 exact-source
+readback and the hardening gate passed with external limitations preserved.
 
-**Prevention and delivery boundary:** A private integration commit must never
-become an ancestor of a public review branch, even if its files are later deleted.
-Extract an explicit generic-file allowlist onto public main; omit private modules,
-imports, tests, catalogs and machine-specific lessons. Execute qualification again
-for that public source, rather than relabeling private build evidence. Use local
-CI only for this review delivery. Approval, authorization and verification
-protections remain unchanged; this change is not a release or external-platform
-qualification. `govulncheck` text mode supplies a failing vulnerability exit code;
-JSON output alone must not be interpreted as a passing audit.
+## 2026-12-16: Qualify the actual public predecessor
+
+The source still identified itself as the published 0.20.4, while the
+upgrade fixture used 0.20.1. Prepare 0.20.5, bind the draft checks to that
+version, and use the downloaded 0.20.4 wheel after comparing its size and
+SHA-256 with PyPI and the immutable GitHub asset. Keep the prior tag rejected.
+The mismatch test now checks the pinned baseline instead of a stale literal.
+Local pytest on draft capture, release authority and upgrade smoke tests:
+277 passed. Public update availability still requires registry verification.
+
+Use a fresh runner output directory for each reproducible build. The source
+binding step rejected a previous run's output directory; rerunning both
+builds in an empty runner passed without weakening the guard.
+
+## 2026-12-16: Bind image transport and task limits to the actual request
+
+The vision tool checked a model suffix but could still use a remote host.
+Require an explicit loopback endpoint, recognize case and surrounding
+whitespace on cloud tags, and disable environment proxies and redirects for
+local image requests. Only a direct operator command can opt into cloud
+vision. Test the actual client parameters, including typed PDF consumers.
+
+Flash context accounting reinterpreted adaptive budgets as stale settings,
+reporting a million tokens for a 32K request. Apply stale-setting handling
+once and never overwrite the Flash task budget with the native ceiling.
+Six regression cases failed before the repair. Local pytest on DeepSeek,
+context accounting, profiles, model info and PDF artifacts passed 140 tests
+afterward. These fixtures do not qualify a live provider.
+
+## 2026-12-16: Check the website lockfile even on CLI changes
+
+The local website job passed rendering and lint but failed `npm audit` on
+Vite 8.1.6 and nested semver 6/7 copies. Update Vite to 8.1.7 and refresh
+the affected semver lines to 6.3.2 and 7.8.6 without a forced upgrade.
+`npm audit --package-lock-only` reported zero vulnerabilities locally.
+Keep the full clean-install, build, test and audit gate: advisory data can
+change without a source change, and a clean audit does not test deployment.
+
+## 2026-12-16: Verify the stream boundary and the serialized tool list
+
+An Ollama stream could end without completing, and a cloud tag reached
+through a local daemon inherited a local context budget. Require a terminal
+event on framed streams, accept an omitted stop reason on explicit completion,
+and never replay a partial tool batch. Only a text cutoff can request a single
+tool-free continuation with verified overlap. Set task budgets independently
+of credential routing and keep explicit user choices.
+
+Adding the shell to the core schema can crowd out the mail route. Test both
+together and test explicit class restrictions separately. Catalog guidance
+belongs on catalog tasks; keep the privacy boundary on all tasks. Neither
+tool visibility nor a workload hint grants permission.
+
+Local `pytest tests/test_deepseek_runtime.py tests/test_context_accounting.py`
+went from 31 failures to 67 passes. These fixtures test request shape and
+failure handling, not hosted model quality or long-context recall.
+
+## 2026-12-11: Keep reference metadata separate from routing permission
+
+Remote routing could include catalog candidates, and a local decision could
+forward recommendations through model tools and checkpoint details. Check
+the destination on each attempt, including fallback. Only an explicit boolean
+`decision_share_reference_metadata: true` permits sharing reference metadata
+with a remote coordinator or in model-visible routing results. This setting
+does not authorize a remote request or protect text supplied by the caller.
+
+Title ranking also missed exact IDs, and hash-checked edits could overwrite
+generated views. Match whole IDs after eligibility checks and reject edits to
+generated views even with a current hash. Keep tests for near matches,
+ineligible records, and remote failure followed by local fallback.
+
+Review follow-up: removing recommendations did not remove the underlying
+reference votes or the digest of the catalog-bearing routing request. A
+checkpoint created before sharing was revoked also retained the old prompt
+and diagnostic payload. Limit model-visible routing judgments to route and
+fit by default, and check sharing again when serving cached results. Preserve
+the caller's actual answers, even when a question is named `algorithms`.
+This cannot retract a previously delivered response. Match literal kernel
+names before their individual words so a shorter ID cannot take precedence.
+
+Local verification: `python -m pytest -q tests/test_algorithm_catalog_tools.py
+tests/test_decision_catalog.py tests/test_decision_checkpoints.py
+tests/test_decision_coordinator.py` passed all 166 tests after seven failing
+regression cases reproduced these issues on the initial review head.
+Provider fixtures do not establish live inference or hosted qualification.
+
+### Pre-push dependency checks
+
+The locked audit environment still resolved filelock 4.2.4. Refreshing just
+that lock entry to 4.5.1 cleared the frozen requirements audit; the eight
+supply-chain tests passed. Keep audit tools outside the Python 3.10 dev set.
+
+The website lock included affected cross-spawn, terser, minimatch, glob and
+ws versions. Update the vendored adapter's exact glob dependency and its
+consumer test together. Check both minimatch 11 consumers and both ws
+consumers; a top-level update alone can leave nested versions unchanged.
+The local lock-only npm audit reported zero vulnerabilities. Keep install,
+build and behavior tests separate from dependency audits.
+
+The gateway's Go 1.26.11 standard library also failed `govulncheck ./...`
+(GO-2026-7049, GO-2026-7051, GO-2026-7052). The same scanner reported no
+vulnerabilities with Go 1.26.12. Move the module, CI toolchain and pin
+assertions together; retest with the pinned toolchain and regenerate local
+qualification rather than treating an isolated override as the fix.
 
 ## 2026-11-07: Review Partial Handoffs At Every Exit
 
@@ -3764,6 +3853,265 @@ Windows path kills the direct child as before.
 takes over responsibility for every way the wait can end, not only the timeout.
 Test interruption alongside timeout whenever process-group handling changes.
 
+## 2026-11-20: New Next.js, React And Go Advisories Failed Hosted CI On A README Change
+
+**Symptom:** Hosted CI on a README-only pull request (#101) failed "Website
+build and safety gates" at `npm audit` and "Native helper checks" at
+`govulncheck`. `main` last passed both on 2026-11-10.
+
+**Confirmed cause:** Advisories published since that run: `next` 16.0.0 through
+16.4.4 (moderate; seven cache, cookie and image-optimizer advisories),
+`react-server-dom-webpack` 19.2.0 through 19.2.8 (critical,
+GHSA-xqc2-xf4c-x3h3) and GO-2026-6859 in `net/http` of Go 1.26.10. `main` would
+fail the same gates. This repeats the 2026-11-10 website entry ten days later.
+
+**Repair:** `next` and `eslint-config-next` 16.4.6; `react`, `react-dom` and
+`react-server-dom-webpack` 19.2.9, the patched release in the 19.2 line, so no
+minor-version jump. The lockfile changes only those two families. The Go
+toolchain moves to 1.26.11 in `harness-gateway/go.mod`, the CI `go-version` and
+the pin assertions in `tests/test_david_hardening_gate.py`. The workflow,
+`go.mod` and that test are M8 sources, so the M8 report was regenerated, its
+digest appended to HARD-080 and HARD-081 and the M9 audit rewritten. The Nathan
+report was not regenerated; its source set is unchanged.
+
+**Verification:** Local, macOS arm64. Website on Node 26/npm 11: clean `npm ci`,
+`npm test` (22 passed), `npm run lint` and `npm audit` (0 vulnerabilities).
+Gateway on Go 1.26.11: `gofmt`, `go vet`, `go test -race` and `govulncheck`
+1.6.0 (no vulnerabilities). M8 keeps nine local passes, five external blockers
+and no failures; the hardening gate, M9 verification and Nathan verification
+pass. The first full pytest run after the Go bump failed one test,
+`test_recorded_local_evidence_is_current_complete_and_honestly_blocked`, on the
+stale M8 source digest; that failure is retained here. After the refresh the
+suite passes (7907 passed, 48 skipped). Hosted Node 22, Linux and Windows CI
+are still to run.
+
+**Prevention:** The Go toolchain pin lives in three places (`go.mod`, the CI
+workflow and the gate test) and all three are M8 sources, so a toolchain bump
+needs an M8 refresh in the same change. Run `npm audit` and `govulncheck`
+before opening a pull request on a tree that has been idle; an advisory
+failure then shows up before hosted CI reports it.
+
+## 2026-11-20: A Pasted Hardening Patch Did Not Pass As Its Author Claimed
+
+**Symptom:** A patch written by another tool claimed 18 Critical and High fixes
+across 21 files and that all 14 of its regression tests passed. Applied byte
+for byte on PR #101's head it applied cleanly, but `ruff` failed on two unused
+imports, one of the 14 tests errored, and three existing verifier-chain tests
+failed. Two source-bound evidence tests also failed, as they do after any
+change to their source sets.
+
+**Confirmed cause:**
+
+- `execution_guardrails._verifier_chain`: the new control-operator guard gained
+  an `else`, which moved the `cd PATH` wrapper check into a branch where the
+  prefix is always empty. `cd DIR && verifier && verifier` stopped qualifying.
+- The new Boron test built a `docker inspect` fixture the broker verifier
+  rejects (`tmpfs_evidence`), so its seccomp and root-alias assertions never
+  ran. The "all pass" claim cannot have come from this tree.
+- The test file inserted the repository root at the front of `sys.path`,
+  installed a stub `ollama` module, called `os.symlink` unguarded and used a
+  single-quoted inline Python command that does not qualify on the Windows
+  code path. On macOS its path-policy test passed because `/var` is itself a
+  symlink, not because the alias was caught.
+- Review and probes found gaps the patch left open: Git configuration injected
+  through `GIT_*` environment variables passed safe mode like the `git -c` form
+  the patch blocks; the new flow python-node restrictions were bypassed by a
+  reference that walks object internals and by generator frame attributes (the
+  second returned the real `__import__`); the broker's accept-loop cap closed
+  over-limit connections without the denial record a worker refusal leaves;
+  redirect validation resolved DNS under the byte-accounting lock; and only the
+  chunked relay counted bytes before sending.
+
+**Repair:** The patch is committed unmodified (37326f6) and repaired in the next
+commit (42fbf0c): the wrapper check restored under the guard, the test file
+fixed and made portable, the `GIT_*` environment gap closed with three harmless
+assignments allowed, private attributes refused in flow references and
+frame/code introspection refused in python nodes, the broker refusal recorded
+with slack above the session limit, a separate redirect lock, count-before-send
+on the fixed-length, read-to-EOF and header paths, and a Swift test for the
+integer wrap the wire fix closes. The M8 and Nathan reports were regenerated,
+their digests appended to HARD-080 and HARD-081 and the M9 audit rewritten
+(51bdb71). The flow module remains trusted-local; its checks are not a sandbox.
+
+**Verification:** Local, macOS arm64, Python 3.12. The regression file was run
+three ways: against the pre-patch package 16 of 17 tests fail (the seventeenth
+is a positive control), against the patch as received the five tests added in
+review fail, and on the repaired tree all pass. Full pytest: as received 7915
+passed, 48 skipped, 6 failed; repaired 7924 passed and the two evidence tests
+failed; after the evidence refresh 7926 passed, 48 skipped, 0 failed. `ruff`
+and `compileall` pass. `swift test` passes (90 tests) and the release build
+succeeds with two deprecation warnings for `String(cString:)`. The Ada crash
+qualification (3 trials), `neon-probe` and `migration-probe` pass. The
+hardening gate, M9 verification and Nathan verification pass. Hosted Linux and
+Windows CI are still to run; the `xpc-probe` path, which loads a launch agent,
+was not run.
+
+**Prevention:** Treat a patch from another tool as a proposal: apply it
+unmodified in its own commit, run the full suite before reading its claims as
+results, and run each new regression test against the pre-patch code to prove
+it fails there. A test that errors before its assertions proves nothing, and a
+new test file needs a Windows and a symlink check before it reaches CI. When a
+fix blocks one form of a bypass, probe the sibling forms (here the environment
+form of `git -c`). Any change under `algo_cli/` or the listed tests needs the
+M8 and Nathan refresh in the same pull request.
+
+**Remaining risk:** `EffectLedger` now serializes every prepare and transition
+on one cross-process lease and reads the whole store while holding it; under
+sustained contention a caller gets `EffectLeaseBusy` after ten seconds. The
+strict chunk-size check rejects whitespace before a chunk extension, which RFC
+9112 permits. `git --exec-path`, `-C` and `--git-dir` on read-only subcommands
+are still accepted by safe mode. `NeonInvocation.validate` gained a public
+`executablePath:` override with no in-repo caller.
+
+## 2026-11-20: A New wcmatch Advisory Failed The Audit, And Local Checks Had Skipped That Job
+
+**Symptom:** Hosted CI on pull request #102 failed "Runtime quality gates" at the
+locked dependency audit: `wcmatch 10.2.1`, CVE-2026-132276, fixed in 11.2. Pull
+request #101 had passed the same step on the same lockfile a few hours earlier.
+
+**Confirmed cause:** The advisory (GHSA-53pm-wgxf-c6qf: matching a crafted file
+name against a pattern with several `*` takes polynomial time) was published
+between the two runs. `wcmatch` is a direct runtime dependency pinned below 11,
+and the fixed release requires Python 3.11 while this project supports 3.10.
+The failure was first seen on GitHub because the local verification before
+opening #102 ran pytest, `ruff` on `algo_cli` and `tests`, the Swift package
+and the hardening scripts, but none of the quality job's own steps (`pip-audit`,
+the mypy contract, the two public scans, `ruff` over `scripts`, the coverage
+floor), and no packaging, wheel smoke, Rust, Go or Python 3.10 run.
+
+**Repair:** Pin by interpreter: `wcmatch>=11.2,<12` on Python 3.11 and later,
+`wcmatch>=10.2.1,<11` on Python 3.10, which has no patched release. The lock
+gains `wcmatch` 11.2 and `bracex` 3.2.4 beside the 3.10 entries. The only caller
+is the Irene search worker, which runs in a subprocess that is killed at its
+deadline, so on 3.10 the exposure is a search that times out. `pyproject.toml`
+and `uv.lock` are M8 and Nathan sources, so both reports were regenerated,
+their digests appended to HARD-080 and HARD-081 and the M9 audit rewritten.
+
+**Verification:** Local, macOS arm64. The audit step reproduced the failure
+(exit 1) before the change and reports no known vulnerabilities after it. The
+Irene search, path-policy and tools tests pass against `wcmatch` 11.2. The
+hardening gate, M9 verification and Nathan verification pass after the refresh.
+The complete local CI run for the pushed head is recorded in the pull request.
+
+**Prevention:** Run CI locally before every push, not through GitHub Actions
+(owner instruction, 2026-11-20; made a standing rule on 2026-11-21 and written
+into `CLAUDE.md` and `AGENTS.md`): execute each job's own `run:` steps from the
+workflow files rather than a hand-picked subset, including the quality job, the
+packaging and wheel-smoke jobs, the native jobs and a Python 3.10 run. Do it in
+a clean clone that holds only the refs GitHub has plus the branch under test.
+In a worktree that shares its repository with other local branches, the
+reachable-history scan reads those branches too and fails on work that is not
+part of the pull request.
+
+**2026-12-16 follow-up:** A separate `pip-audit --path` on the Python 3.10
+installation confirmed the remaining advisory. Replace that interpreter's
+unpatched matcher with bounded brace expansion, stdlib filename matching and
+iterative globstar handling. Keep the patched dependency on 3.11+. Verify the
+actual installed inventory, not just a requirements export: 60/60 installed
+packages audited with no skips or findings. Local protected search, search
+execution and path-policy pytest suites on 3.10 and 3.12 each passed 205
+tests with 2 skips. The glob tests cover ordinary and recursive patterns,
+negation and expansion limits, not every shell dialect or hosted OS. Keep the
+upper bound first: the source-binding test rejected the reversed spelling
+because it differed from the build backend's canonical requirement.
+
+## 2026-11-24: The Test Suite Ran The Developer's Ollama CLI And Kept Opening The Ollama App
+
+**Symptom:** During a local CI run on 2026-11-23, the Ollama desktop app on the
+developer's Mac was launched six times in seventeen minutes, and its server
+restarted 1,283 times, failing each time. Tests in `tests/test_yolo_mode.py`,
+`tests/test_main_helpers.py` and `tests/test_repl_fixes.py` took 10 to 15
+seconds each. The owner stopped the run by hand, so the two plain test jobs were
+interrupted rather than failed; they passed on a rerun with the CLI blocked.
+
+**Confirmed cause:** 59 tests in seven files ran the real `ollama` binary, 129
+times per full run, all from inside the pytest process. Slash commands that
+refresh runtime status (`/mode`, `/policy`, toggles, reload) reach
+`model_info.fetch_model_info_from_cli`, which runs `ollama show <model>` whenever
+`shutil.which("ollama")` finds one, and two stream-interruption tests reach
+`theodore_runtime_services.start_local_ollama_host`, which runs `ollama serve`.
+The Mac had been restarted and no Ollama server was listening. The app log
+records a launch in that window each time, and each call took about five
+seconds: tests that made two or three calls took 10 and 15 seconds. CI runners
+have no Ollama, so hosted CI never ran the binary, and with a local server
+running the calls return quickly, so earlier local runs showed nothing. The
+"Testing" section of `CLAUDE.md` was right about results but not about side
+effects.
+
+**Repair:** An autouse `no_real_ollama` fixture in `tests/conftest.py`, beside
+`no_native_continuum`: `shutil.which` returns `None` for `ollama` and
+`ollama.exe`, and `subprocess.Popen` refuses to start a program of that name
+with `FileNotFoundError`, which is what a runner without Ollama raises. Tests
+that need CLI behaviour already patch in their own fakes and are unaffected.
+`tests/test_oliver_ci_no_real_ollama.py` checks the guard and its narrowness,
+that the doctor reports Ollama missing as on a runner, and that the model-info
+lookup, the local server start and `/mode yolo` never execute an `ollama` placed
+first on `PATH`; a positive control lifts the guard and sees that tripwire run.
+`tests/conftest.py` is an M8 and Nathan source, so both reports were regenerated,
+their digests appended to HARD-080 and HARD-081 and the M9 audit rewritten.
+
+**Verification:** Local, macOS arm64, Python 3.12, with a recording `ollama`
+tripwire first on `PATH`. Before: 7926 passed, 48 skipped in 232 s, 129 calls.
+After: 7930 passed, 48 skipped, zero calls, and the suite took 206 s; the slowest
+former caller now finishes in under 1.2 s. With the fixture overridden to a
+no-op, the regression test fails (the doctor reports Ollama ready and the lookup
+runs the tripwire). The complete local CI run for the pushed head is recorded in
+the pull request.
+
+**Prevention:** Tests must not reach the developer's own tools or services; a
+new call to an external CLI or service gets a guard in `tests/conftest.py` like
+these two. A test whose time is a multiple of a fixed delay is a sign of a real
+external call waiting on something. When running the suite of a branch without
+this guard on a developer machine, put an inert `ollama` first on `PATH`.
+
+**Remaining risk:** The guard covers programs started from the pytest process.
+A test that started a separate Python process running the CLI would not inherit
+it; none did here. Tests that build a real Ollama client may still send HTTP
+requests to a server at 127.0.0.1:11434 when one is running; that was not
+measured and is not addressed here.
+
+## 2026-11-28: The Chrome Pin Went Stale While The Boron Job Waited For Approval
+
+**Symptom and cause:** Hosted CI for `main` at 661d2ee (run 45716851998)
+passed every job except Boron public-browser boundary, which stopped with
+`hosted_browser_security_update_stale`. That job waits for the protected
+`browser-hardening` approval; it waited from 2026-11-25 to 2026-11-28. The pin
+was Chrome `155.0.8059.84`. Google's newest Linux stable, `158.0.8127.88`, began
+serving 2026-11-23T20:45:37Z: about 50 hours old at the merge, inside the
+72-hour gate, and 120 hours old when the job ran. Running `main`'s own
+`fetch_browser_release_evidence()` and `security_update_lag_ms()` locally gives
+the same rejection. Nothing in PRs 101 to 103 touched the browser. This repeats
+the 2026-09-22 entry.
+
+**Repair:** Pinned `158.0.8127.88-1`: VersionHistory serving start
+`2026-11-23T20:45:37.426203Z` (release-at-ms `1795466737426`) and deb SHA-256
+`a656b2db00a8cb7f13a1d754f6aad91f84014906452c6dfb7f3ead93035da03b` from Google's
+apt index, checked against the real download inside the build. Building the
+pinned stage through `dpkg-query` on linux/amd64 measures 228 entries, digest
+`b48e1fee74103088c2860f8db18ae22b507804b45d7dcd3946cf84e34ea599ab`; putting the
+old Chrome version back into that lock reproduces the old digest, so Chrome is
+the only changed package. Updated the image labels, SBOM purl, hosted validator,
+fixtures (the newer-but-stale fixture is now `.89`, the hosted live evidence's
+`browser_major` is 158) and the two docs that name the pin. Regenerated M8,
+appended its HARD-080/HARD-081 rows and rewrote the M9 audit; Nathan's report
+verifies unchanged.
+
+**Verification and limits:** The local freshness check passes with zero lag. A
+full linux/amd64 build of the real browser Dockerfile passes every strict
+checksum, including the new lock. 802 Boron, Xenon and Carbon tests pass with 1
+skip. M8 reports 9 pass, 5 blocked, 0 failures; the hardening gate, M9 and Nathan
+verify. The first M8 run failed `focused_adversarial_suite` only because the
+environment was an editable install (`source_shadowed`); reinstalling with
+`--no-editable`, as CI does, passes. Full local CI results are in the PR. The
+hosted Boron job, image publication and attestation have not run on this source.
+
+**Prevention:** A pin passes only while it is the newest stable or the newest is
+under 72 hours old, and Chrome ships about weekly. Approve the Boron deployment
+soon after a merge to `main`. If it has waited more than a day, recheck
+freshness locally before approving rather than approving a run that will block.
+When refreshing, search for the bare major version as well as the full version
+string; one fixture holds only the major.
+
 ## Repair Log Checklist
 
 - Date and component.
@@ -3774,3 +4122,40 @@ Test interruption alongside timeout whenever process-group handling changes.
 
 Never include credentials, personal state, raw sensitive logs, or unsupported
 success claims. A failed check remains a failed check even after later recovery.
+
+## 2026-11-14: Keep Native Adapter Discovery Separate From Code Execution
+
+**Gap and cause:** Installed CLI-Anything adapters had no native agent tool
+surface. A generic subprocess wrapper would incorrectly treat help/imports as
+observation or bypass existing process policy. Package-manager environments can
+also install successfully without exposing a command on the agent's PATH.
+
+**Implementation:** Add bounded offline discovery plus gated adapter execution
+and single-adapter installation/update. Use the same host-only bin-directory
+setting for discovery, command resolution and child PATH. Native approval,
+capability and protected-memory checks remain authoritative, including for help
+and package changes. Require an exact harness catalog entry before installation;
+never silently install an unrelated public CLI. Automatic install-on-missing is
+explicit in the tool contract; existing adapters update only when requested.
+
+**Prevention:** Preserve possible effects after partial failures, output errors,
+cancellation or package changes. A process exit is not application verification.
+Fixture package tests are not live installation or immutable-source qualification.
+Keep the frozen source and test corpus unchanged during qualification; reject and
+rerun a changed source rather than relabeling old reports. Extract public deltas
+without private ancestors, modules, tests, catalogs or owner-specific delivery
+records. Re-execute local CI and artifact scans on the public source before review.
+No watchdog, permission, hosted-CI or publication policy is changed.
+
+**Verification on the original November source:** The full Python suite passes 8,007
+tests with 45 skips and 72.74% branch-aware coverage. Python 3.10 affected
+paths pass 277 tests with 26 skips; its dependency audit covers all 47 installed
+distributions with no known vulnerabilities. Ruff, 82-file mypy, compilation,
+installed/source parity, Python dependency audit, website build/23 tests/lint
+and npm audit pass. Go race/vet/vulnerability checks, Rust tests/format/clippy/
+audit, Swift's 89 tests and release build pass. Source, wheel and sdist privacy
+scans pass. A scripted console-entry fixture advertises, invokes and consumes
+native discovery without executing the adapter. Nathan passes 17 checks/31
+workloads; M8 passes nine local metrics and retains five external blockers;
+M9 accepts the fresh producer bindings. These are local and fixture results,
+not hosted-platform, real package-change or protected-process qualification.

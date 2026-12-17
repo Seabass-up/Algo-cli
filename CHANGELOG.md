@@ -4,6 +4,27 @@ All notable changes to Algo CLI are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.20.5] - 2026-12-16
+
+### Added
+
+- Task-sized context budgets and model-advertised thinking levels for
+  DeepSeek V4.1 Flash cloud tags, including `deepseek-v4.1-flash:1214-cloud`.
+  Use `/thinking efforts` to see available levels. Jev workload hints are
+  advisory and do not change permissions.
+- Explicit operator opt-in for cloud image analysis via
+  `/vision --allow-cloud --model MODEL IMAGE`. Model-initiated vision stays local.
+
+### Fixed
+
+- Reject interrupted Ollama streams and incomplete tool batches. A text-only
+  length cutoff can resume once if the continuation matches the prior text.
+- Keep shell commands discoverable when allowed and show catalog tools on
+  relevant tasks. Preserve existing action approvals and tool restrictions.
+- Keep reference metadata private by default across decision routing, cached
+  results and fallback. Protect generated catalogs against unintended edits.
+- Include runtime hardening, managed-browser and dependency fixes since 0.20.4.
+
 ## [0.20.4] - 2026-11-10
 
 A patch release of repairs found by a whole-codebase review, plus bounded

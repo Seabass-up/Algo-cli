@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from algo_cli import cli_anything as native, execution_guardrails as guardrails, nathan_runtime as runtime, tools
+from algo_cli import cli_anything as native, execution_guardrails as guardrails, nathan_runtime as runtime, tool_context, tools
 from algo_cli.config import Config
 from algo_cli.marcus_authority import Capability, EffectClass, policy_for_action
 from algo_cli.samuel_policy_engine import resolve_action
@@ -20,6 +20,10 @@ def cfg(tmp_path):
 
 
 def test_native_registration_and_hidden_host_fields():
+    offered = tool_context.select_tools_for_prompt("Allowed tool classes: cli-anything", tools.ALL_TOOLS)
+    assert {fn.__name__ for fn in offered} == {
+        "cli_anything_discover", "cli_anything_run", "cli_anything_manage",
+    }
     for name in ('cli_anything_discover', 'cli_anything_run', 'cli_anything_manage'):
         assert name in tools.TOOL_MAP
         signature = inspect.signature(tools.TOOL_MAP[name])

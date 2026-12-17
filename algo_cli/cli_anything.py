@@ -19,9 +19,24 @@ _PREFIX = 'cli-anything-'
 MAX_SCAN_ENTRIES = 30_000
 MAX_PATH_DIRS = 64
 MAX_OUTPUT_BYTES = 12_000
+MAX_RESULT_DEPTH = 64
+
+
+def _result_within_depth(value: Any, depth: int = 0) -> bool:
+    if depth > MAX_RESULT_DEPTH:
+        return False
+    if isinstance(value, dict):
+        return all(_result_within_depth(child, depth + 1) for child in value.values())
+    if isinstance(value, list):
+        return all(_result_within_depth(child, depth + 1) for child in value)
+    return True
 
 
 def _json(**value: Any) -> str:
+    for step in value.get('steps', []):
+        if 'result' in step and not _result_within_depth(step['result']):
+            del step['result']
+            value['parsed_result_omitted'] = True
     try:
         payload = json.dumps(value, separators=(',', ':'))
     except (ValueError, RecursionError):

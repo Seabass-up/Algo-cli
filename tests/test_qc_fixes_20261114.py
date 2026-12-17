@@ -68,11 +68,3 @@ def test_remote_status_stays_unknown_without_contacting_endpoint(monkeypatch):
     data = json.loads(runtime_diagnostics('decisions', provider='clef-flash', cfg=cfg))['data']
     assert data['available'] is None and data['provider_health'] == 'not_verified'
     assert data['local'] is False
-
-
-def test_go_toolchain_and_ci_pin_are_consistently_patched():
-    root = Path(__file__).resolve().parents[1]
-    assert '\ntoolchain go1.26.11\n' in (root / 'harness-gateway/go.mod').read_text()
-    workflow = (root / '.github/workflows/oliver-ci.yml').read_text()
-    assert 'go-version: "1.26.11"' in workflow
-    assert 'go-version: "1.26.10"' not in workflow

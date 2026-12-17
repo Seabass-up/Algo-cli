@@ -34,8 +34,8 @@ _CLASS_TO_TOOLS: dict[str, frozenset[str]] = {
             "git_diff",
         }
     ),
-    "shell": frozenset({"run_shell", "cli_anything_run", "cli_anything_manage"}),
-    "cli-anything": frozenset({"cli_anything_discover", "cli_anything_run", "cli_anything_manage"}),
+    "shell": frozenset({"run_shell"}),
+    "cli_anything": frozenset({"cli_anything_discover", "cli_anything_run", "cli_anything_manage"}),
     "jev": frozenset({"jev_kernel_status", "jev_question_contract"}),
     "decision": frozenset({"decision_status", "decision_decide"}),
     "web": frozenset({"web_search", "web_fetch"}),
@@ -99,6 +99,7 @@ _CLASS_TO_TOOLS: dict[str, frozenset[str]] = {
 # are included automatically when that optional runtime is installed.
 CORE_TOOL_NAMES = frozenset(
     {
+        "run_shell",
         "read_file",
         "list_directory",
         "search_files",
@@ -124,7 +125,6 @@ _SPECIALIZED_INTENT_GATES: tuple[tuple[str, frozenset[str], frozenset[str]], ...
                 "build",
                 "capture",
                 "context",
-                "continuum",
                 "exact",
                 "handoff",
                 "history",
@@ -237,7 +237,7 @@ _QUERY_EXPANSIONS: dict[str, tuple[str, ...]] = {
     "latest": ("web", "search", "fetch"),
     "mail": ("email", "gmail", "google"),
     "remember": ("memory", "profile", "lesson"),
-    "continuum": ("memory", "context", "integrity", "history"),
+    "continuum": ("memory",),
     "handoff": ("memory", "context", "resume"),
     "history": ("memory", "exact", "revision"),
     "revoke": ("memory", "destructive", "withdraw"),
@@ -336,6 +336,10 @@ def _expanded_query_terms(prompt: str) -> tuple[str, ...]:
             terms.append(term)
             seen.add(term)
         expansions = _QUERY_EXPANSIONS.get(term, ())
+        # A named memory catalog search is explicit. A passing mention of
+        # Continuum alone must not manufacture maintenance intent.
+        if term == "continuum" and "memory" in source_term_set:
+            expansions = (*expansions, "context", "integrity", "history")
         if term == "update" and not (_CODE_UPDATE_ANCHORS & source_term_set):
             expansions = ()
         filename = _FILENAME_TOKEN_RE.match(raw.rstrip("."))
@@ -443,6 +447,14 @@ def rank_tools_for_prompt(
     return [tools[index] for index in ranked_indices]
 
 
+def wants_catalog(prompt: str) -> bool:
+    return bool(re.search(
+        r"\b(?:algo[.]md|algo[-_ ]library|algorithm_catalog_\w+|(?:algorithm|pattern)s? (?:library|catalog)|"
+        r"(?:inspect|review|find|search|compare) (?:my )?patterns?\b|"
+        r"(?:look up|lookup|pattern|algorithm) [a-z]\d{1,4}\b)", prompt, re.I,
+    ))
+
+
 def select_tools_for_prompt(
     prompt: str,
     all_tools: Sequence[Callable[..., Any]],
@@ -471,13 +483,18 @@ def select_tools_for_prompt(
     available_names = {str(getattr(tool, "__name__", "") or "") for tool in tools}
     selected_names = set(CORE_TOOL_NAMES & available_names)
     selected_names.update(DEFERRED_TOOL_NAMES & available_names)
+    catalog = wants_catalog(prompt)
+    if catalog:
+        selected_names.update({"algorithm_catalog_read", "harness_search", "harness_read"} & available_names)
+    editing = bool(re.search(r"\b(?:edit|add|update|replace|remove|change|install|upgrade|modify)\b", prompt, re.I))
     query_terms = set(_expanded_query_terms(prompt))
     if "jev" in query_terms:
         # Explicit Jev requests need the capability boundary even when schemas grow.
         selected_names.update({"jev_kernel_status"} & available_names)
-        if {"email", "mail", "gmail", "inbox"} & query_terms:
-            # Keep native mail access discoverable beside the advisory-only boundary.
-            selected_names.update({"session_command"} & available_names)
+    if {"email", "mail", "gmail", "inbox"} & query_terms:
+        # Native mail is a session action. Keep it visible alongside the shell
+        # even when their combined schemas exhaust the discretionary budget.
+        selected_names.update({"session_command"} & available_names)
     if decision_coordinator or {"decision", "decide", "clef", "clef_flash", "clm", "decider", "tev1"} & query_terms:
         selected_names.update({"decision_decide"} & available_names)
     if "action_search" not in available_names and "available_actions" in available_names:
@@ -493,6 +510,10 @@ def select_tools_for_prompt(
         if len(selected_names) >= effective_limit:
             break
         name = str(getattr(tool, "__name__", "") or "")
+        if name.startswith("algorithm_catalog_") and not catalog:
+            continue
+        if name == "algorithm_catalog_edit" and not editing and name not in query_terms:
+            continue
         if name in selected_names:
             continue
         candidate_names = {*selected_names, name}
