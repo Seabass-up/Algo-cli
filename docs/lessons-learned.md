@@ -1,5 +1,14 @@
 # Lessons Learned
 
+## 2026-12-16: Check the website lockfile even on CLI changes
+
+The local website job passed rendering and lint but failed `npm audit` on
+Vite 8.1.6 and nested semver 6/7 copies. Update Vite to 8.1.7 and refresh
+the affected semver lines to 6.3.2 and 7.8.6 without a forced upgrade.
+`npm audit --package-lock-only` reported zero vulnerabilities locally.
+Keep the full clean-install, build, test and audit gate: advisory data can
+change without a source change, and a clean audit does not test deployment.
+
 ## 2026-12-16: Verify the stream boundary and the serialized tool list
 
 An Ollama stream could end without completing, and a cloud tag reached
