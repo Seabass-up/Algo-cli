@@ -15,6 +15,12 @@ All notable changes to Algo CLI are documented here. The format follows [Keep a 
 - Read owner catalogs larger than 2 MB. The former fixed limit made catalog
   reads and reference searches fail once a catalog grew past it. The remaining
   16 MB bound only guards against damaged files.
+- Seven intelligence library modules that the CLI does not call at runtime:
+  `occ_editor` keeps line endings, `log2_histogram` percentiles stop at the
+  largest observation, `gatherer` ranks by time in the queue, `prefetch` keeps
+  requested paths that are already cached, `kernel_plugins` reports union types,
+  `boundary_compaction` pairs each result with one call, and
+  `research_workspace` refuses different content under one ID.
 
 ## [0.20.5] - 2026-12-16
 

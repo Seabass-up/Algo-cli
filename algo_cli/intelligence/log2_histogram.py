@@ -108,8 +108,11 @@ class Log2Histogram:
                 if upper == float("inf"):
                     # Overflow bucket has no finite upper bound; the largest observed value is the best estimate.
                     return max(lower, self.max_us)
-                frac =(target - (cumulative - bucket_count)) / bucket_count
-                return lower + frac * (upper - lower)
+                frac = (target - (cumulative - bucket_count)) / bucket_count
+                estimate = lower + frac * (upper - lower)
+                # A maximum below this bucket, or a zero one without a zero minimum, was never recorded.
+                recorded = self.max_us >= lower and (self.max_us > 0 or self.min_us == 0)
+                return min(estimate, self.max_us) if recorded else estimate
         return BOUNDARIES_US[-2]  # second-to-last (last is inf)
 
     def percentile_seconds(self, p: float) -> float:

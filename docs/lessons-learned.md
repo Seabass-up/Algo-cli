@@ -1,5 +1,21 @@
 # Lessons Learned
 
+## 2026-12-24: Test library modules that nothing calls yet
+
+Seven intelligence modules gave wrong results. No runtime path calls them, so
+no command showed the faults. The clearest one: `OCCEditor` read and wrote in
+text mode, so saving an unchanged CRLF file rewrote every line ending. The
+`edit_file` tool reads raw bytes and was not affected.
+
+Repaired each module and added `tests/test_library_module_faults.py`, which
+fails for all seven on the earlier code. `ResearchWorkspace` now raises
+`ValueError` where it used to overwrite an artifact or skip it in a merge.
+
+Review then caught a fault in the histogram repair: with no recorded maximum,
+the default of zero clamped every first-bucket percentile to zero. The test
+covered only the second bucket. A zero maximum now counts only beside a
+recorded zero minimum. Test a sentinel default where it is also a valid value.
+
 ## 2026-12-23: Patch the file-search glob library without dropping Python 3.11.0
 
 The locked dependency audit began failing on every branch once CVE-2026-141598

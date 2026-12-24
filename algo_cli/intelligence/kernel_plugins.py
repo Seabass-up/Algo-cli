@@ -40,6 +40,12 @@ def kernel_function(description: str = "") -> Callable:
     return decorator
 
 
+def _type_label(hint: Any, default: str) -> str:
+    if get_origin(hint) in (Union, UnionType):
+        return str(hint)
+    return getattr(hint, "__name__", default)
+
+
 def introspect_tool(fn: Callable) -> ToolSchema:
     """Auto-generate tool schema from function signature + Annotated hints."""
     sig = inspect.signature(fn)
@@ -50,7 +56,7 @@ def introspect_tool(fn: Callable) -> ToolSchema:
 
     params: list[ToolParam] = []
     for name, param in sig.parameters.items():
-        if name == "self":
+        if name == "self" or param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
             continue
         hint = hints.get(name, str)
         desc = ""
@@ -59,11 +65,11 @@ def introspect_tool(fn: Callable) -> ToolSchema:
         # Extract Annotated[T, "description"]
         if hasattr(hint, "__metadata__"):
             origin = getattr(hint, "__origin__", str)
-            type_name = getattr(origin, "__name__", "string")
+            type_name = _type_label(origin, "string")
             if hint.__metadata__:
                 desc = str(hint.__metadata__[0])
         else:
-            type_name = getattr(hint, "__name__", "string")
+            type_name = _type_label(hint, "string")
 
         params.append(ToolParam(
             name=name,
@@ -77,8 +83,8 @@ def introspect_tool(fn: Callable) -> ToolSchema:
     ret_desc = ""
     if hasattr(ret_hint, "__metadata__"):
         ret_desc = str(ret_hint.__metadata__[0]) if ret_hint.__metadata__ else ""
-    ret_origin = getattr(ret_hint, "__origin__", ret_hint)
-    ret_type = getattr(ret_origin, "__name__", "void")
+        ret_hint = ret_hint.__origin__
+    ret_type = _type_label(ret_hint, "void")
 
     return ToolSchema(
         name=fn.__name__,

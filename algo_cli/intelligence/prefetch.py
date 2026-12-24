@@ -95,6 +95,8 @@ class PredictivePrefetch:
                     warmed += 1
                 except Exception:
                     pass  # prefetch failures are silent (best-effort)
+            else:
+                self.prefetch_cache.move_to_end(path)
         self._evict()
         return warmed
 
