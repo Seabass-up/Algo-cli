@@ -1,35 +1,35 @@
 {
   "audit_id": "arthur-m9-completion-v1",
-  "audited_at": "2026-12-24T02:04:24Z",
+  "audited_at": "2026-12-24T02:36:59Z",
   "base_commit": "20bb8790ba548866fc88b0a0d976d6600fa84a5e",
   "contract_digest": "sha256:9d9fa4022f48a2f9245e016493334cceca2c9f849e79a5ad63912a4933f8068c",
   "freeze_id": "algo-cli-hardening-2026-07-18",
-  "ledger_digest": "sha256:5df86d68ac7cc1e17816cc38d6bdc8dfdca82543883909ac049f63bd8e5a2806",
+  "ledger_digest": "sha256:b8f92b76f5dcb034787873dec0c0a08c3309c43eb2e2ec37395bff1f1c17118b",
   "ledger_status": "lifted",
   "limitations": "This deterministic audit proves contract and evidence completeness only. It does not independently authenticate external services, runner images, signing identities, TCC state, browser containment, or benchmark truth.",
   "local_artifact_currency": {
     "m8": {
       "artifact": "hardening/grace-m8-local-qualification.json",
       "ledger_requirement": "HARD-080",
-      "ledger_timestamp": "2026-12-24T02:04:24Z",
+      "ledger_timestamp": "2026-12-24T02:36:59Z",
       "public_claim_eligible": false,
-      "raw_sha256": "sha256:658135d765d7c0869f8a213165f40ea3c71cf3ea287f205934f77d629c11092c",
+      "raw_sha256": "sha256:03b68cee51f17114aff87795fdb0f328b9429ea90ca41c8ac0a15cfa6371e099",
       "status": "blocked"
     },
     "m8_efficiency": {
       "artifact": "hardening/grace-m8-local-qualification.json",
       "ledger_requirement": "HARD-081",
-      "ledger_timestamp": "2026-12-24T02:04:24Z",
+      "ledger_timestamp": "2026-12-24T02:36:59Z",
       "public_claim_eligible": false,
-      "raw_sha256": "sha256:658135d765d7c0869f8a213165f40ea3c71cf3ea287f205934f77d629c11092c",
+      "raw_sha256": "sha256:03b68cee51f17114aff87795fdb0f328b9429ea90ca41c8ac0a15cfa6371e099",
       "status": "blocked"
     },
     "nathan": {
       "artifact": "hardening/nathan-agent-runtime-qualification.json",
       "ledger_requirement": "HARD-081",
-      "ledger_timestamp": "2026-12-24T02:04:24Z",
+      "ledger_timestamp": "2026-12-24T02:36:59Z",
       "public_claim_eligible": false,
-      "raw_sha256": "sha256:dececa59f4436a9ef9dd585ed75829122bb040fd73a51fa58f8ac9f01d1566ae",
+      "raw_sha256": "sha256:46c730e33cc0cc3e772c40c5281cdcdfc34f821fed21897ce91efec6c5eca827",
       "status": "pass"
     }
   },
@@ -811,10 +811,10 @@
     },
     {
       "audit_status": "blocked",
-      "evidence_count": 244,
+      "evidence_count": 245,
       "external_authoritative_evidence": false,
       "id": "HARD-080",
-      "latest_timestamp": "2026-12-24T02:04:24Z",
+      "latest_timestamp": "2026-12-24T02:36:59Z",
       "ledger_status": "in_progress",
       "milestone": "M8",
       "missing_evidence_kinds": [
@@ -834,10 +834,10 @@
     },
     {
       "audit_status": "blocked",
-      "evidence_count": 381,
+      "evidence_count": 383,
       "external_authoritative_evidence": false,
       "id": "HARD-081",
-      "latest_timestamp": "2026-12-24T02:04:24Z",
+      "latest_timestamp": "2026-12-24T02:36:59Z",
       "ledger_status": "in_progress",
       "milestone": "M8",
       "missing_evidence_kinds": [
