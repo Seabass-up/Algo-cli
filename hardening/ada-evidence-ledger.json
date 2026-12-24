@@ -4817,6 +4817,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "Fault fixes in seven intelligence library modules; frozen source sha256:2bf94d191e058b66b76d4053baffeb38b4dd4d36dce2f7063e63889691d4f259",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:bf442c99068ad542552d5a80ce253d453e4452a498ca501e1b04dde4123387a9",
+          "timestamp": "2026-12-24T03:10:29Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Histogram correction in the intelligence library module fixes; frozen source sha256:2bf94d191e058b66b76d4053baffeb38b4dd4d36dce2f7063e63889691d4f259",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8271,6 +8280,24 @@
           "timestamp": "2026-12-24T02:36:59Z",
           "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
           "scope": "Fault fixes in seven intelligence library modules; frozen source sha256:bc230dc25208d75c757e48edc6e064545b1e7a354d7ad5856aec0b1573e87b2d",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:bf442c99068ad542552d5a80ce253d453e4452a498ca501e1b04dde4123387a9",
+          "timestamp": "2026-12-24T03:10:29Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Histogram correction in the intelligence library module fixes; frozen source sha256:2bf94d191e058b66b76d4053baffeb38b4dd4d36dce2f7063e63889691d4f259",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:f80f55b6e03c06c39cef29dec142a3ac49ef743e9e07955b01918d84c630c764",
+          "timestamp": "2026-12-24T03:10:29Z",
+          "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
+          "scope": "Histogram correction in the intelligence library module fixes; frozen source sha256:bc230dc25208d75c757e48edc6e064545b1e7a354d7ad5856aec0b1573e87b2d",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
