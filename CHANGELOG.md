@@ -4,6 +4,12 @@ All notable changes to Algo CLI are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Security
+
+- Update wcmatch to 13 for CVE-2026-141598, where a long path matched against a
+  file-search glob with several `**` could stall a search. Python 3.11.0 to
+  3.11.4 stay supported through wcmatch 13.0.
+
 ### Fixed
 
 - Read owner catalogs larger than 2 MB. The former fixed limit made catalog

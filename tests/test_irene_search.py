@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -514,3 +515,14 @@ def test_windows_short_path_alias_cannot_bypass_denied_root(protected_tree):
     request.update(path=str(alias), root_identity=irene_search._identity(alias.lstat()))
     with pytest.raises(OSError):
         irene_search._search_snapshot(request)
+
+
+def test_globstar_chain_stays_bounded_on_a_long_path():
+    code = (
+        "from algo_cli.irene_search import _compile_glob\n"
+        "match = _compile_glob('**/src/**/test/**/a/**/*.py')\n"
+        "stem = '/'.join(['src', 'test', 'a'] * 400)\n"
+        "assert not match(stem + '/x.txt')\n"
+        "assert match(stem + '/x.py')\n"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=30)
