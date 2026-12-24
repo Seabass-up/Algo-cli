@@ -1,5 +1,25 @@
 # Lessons Learned
 
+## 2026-12-23: Patch the file-search glob library without dropping Python 3.11.0
+
+The locked dependency audit began failing on every branch once CVE-2026-141598
+was published on 2026-12-22. No repository change caused it.
+
+Confirmed cause: the lock held wcmatch 11.2. File search compiles globs with
+`GLOBSTAR`, the affected mode, so a long path matched against a pattern with
+several `**` could stall a search.
+
+Repair: allow `wcmatch>=13.0,<14`. The fix first shipped in 13.0, which supports
+Python 3.11.0 to 3.11.4. Releases from 13.0.1 need a bracex that requires Python
+3.11.5, so the lock keeps 13.0 for the older patch releases and a later release
+elsewhere. Python 3.10 keeps its separate matcher.
+
+Regression test: `test_globstar_chain_stays_bounded_on_a_long_path` runs the
+search matcher in a subprocess with a time limit.
+
+Prevention: check the first fixed release before giving up a supported Python
+version, not only the latest one.
+
 
 ## 2026-12-17: Reconcile the public QC stack on the current main
 
