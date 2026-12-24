@@ -1,5 +1,16 @@
 # Lessons Learned
 
+## 2026-12-24: Test library modules that nothing calls yet
+
+Seven intelligence modules gave wrong results. No runtime path calls them, so
+no command showed the faults. The clearest one: `OCCEditor` read and wrote in
+text mode, so saving an unchanged CRLF file rewrote every line ending. The
+`edit_file` tool reads raw bytes and was not affected.
+
+Repaired each module and added `tests/test_library_module_faults.py`, which
+fails for all seven on the earlier code. `ResearchWorkspace` now raises
+`ValueError` where it used to overwrite an artifact or skip it in a merge.
+
 ## 2026-12-23: Patch the file-search glob library without dropping Python 3.11.0
 
 The locked dependency audit began failing on every branch once CVE-2026-141598

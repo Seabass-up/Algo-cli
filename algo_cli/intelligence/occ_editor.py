@@ -20,14 +20,17 @@ class WriteResult:
 
 
 class OCCEditor:
-    """Optimistic concurrency control for file edits."""
+    """Optimistic concurrency control for file edits.
+
+    Files are read and written as exact bytes, so line endings are kept.
+    """
 
     def __init__(self) -> None:
         self._versions: dict[str, str] = {}
 
     def read(self, path: str) -> tuple[str, str]:
         """Read file and return (content, version_hash)."""
-        content = Path(path).read_text(encoding="utf-8")
+        content = Path(path).read_bytes().decode("utf-8")
         version = self._hash(content)
         self._versions[path] = version
         return content, version
@@ -35,7 +38,7 @@ class OCCEditor:
     def write(self, path: str, content: str, expected_version: str) -> WriteResult:
         """Write with OCC — fails if file changed since read."""
         try:
-            current = Path(path).read_text(encoding="utf-8")
+            current = Path(path).read_bytes().decode("utf-8")
         except FileNotFoundError:
             current = ""
         current_version = self._hash(current)
@@ -48,7 +51,7 @@ class OCCEditor:
                 message=f"File changed since you read it. Expected {expected_version[:8]}, got {current_version[:8]}.",
             )
 
-        Path(path).write_text(content, encoding="utf-8")
+        Path(path).write_bytes(content.encode("utf-8"))
         new_version = self._hash(content)
         self._versions[path] = new_version
         return WriteResult(success=True, version=new_version)
@@ -56,7 +59,7 @@ class OCCEditor:
     def check_version(self, path: str, expected_version: str) -> bool:
         """Check if file still matches expected version."""
         try:
-            content = Path(path).read_text(encoding="utf-8")
+            content = Path(path).read_bytes().decode("utf-8")
         except FileNotFoundError:
             return False
         return self._hash(content) == expected_version

@@ -45,6 +45,7 @@ class GathererEntry:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     MAX_ATTEMPTS: int = 3
+    queued_at: float = 0.0  # set by the queue
 
     def should_retry(self) -> bool:
         return self.failure_attempts < self.MAX_ATTEMPTS
@@ -54,9 +55,13 @@ class GathererEntry:
         return min(2 ** self.failure_attempts, 300)
 
     def priority_score(self) -> float:
-        """Higher = more urgent. Combines static priority + staleness."""
-        staleness = time.time() - self.last_modified if self.last_modified else 0
-        return (255 - self.priority) * 100 + min(staleness / 3600, 100)
+        """Higher = more urgent. Combines static priority + time in the queue.
+
+        100 hours in the queue equal one priority step, without a cap. Work that
+        must never be delayed needs its own queue.
+        """
+        waited = max(0.0, time.time() - self.queued_at) if self.queued_at else 0.0
+        return (255 - self.priority) * 100 + waited / 3600
 
     def is_in_progress(self) -> bool:
         return bool(self.transaction_flags & TransactionFlags.IN_PROGRESS)
@@ -92,6 +97,8 @@ class GathererQueue:
     def enqueue(self, entry: GathererEntry) -> None:
         """Add or update an entry in the queue."""
         existing = self.entries.get(entry.path)
+        # Queuing a waiting item again keeps its place
+        entry.queued_at = (existing.queued_at if existing else 0.0) or time.time()
         if existing:
             # Preserve retry count and crawl number on re-enqueue
             entry.failure_attempts = existing.failure_attempts
@@ -147,6 +154,7 @@ class GathererQueue:
         entry.transaction_flags = TransactionFlags.COMMITTED
         entry.failure_attempts = 0
         entry.crawl_number += 1
+        entry.queued_at = 0.0
 
     def mark_failure(self, entry: GathererEntry) -> None:
         entry.failure_attempts += 1

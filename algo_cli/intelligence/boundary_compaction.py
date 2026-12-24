@@ -41,15 +41,22 @@ class BoundaryAwareCompactor:
         return sum(self._estimate_tokens(m) for m in messages)
 
     def _find_call_pairs(self, messages: list[Message]) -> list[tuple[int, int]]:
-        """Find (assistant_with_tool_call, tool_response) index pairs."""
+        """Find (assistant_with_tool_call, tool_response) index pairs.
+
+        Each response belongs to one call, the first unanswered one with its ID.
+        """
         pairs: list[tuple[int, int]] = []
+        used: set[int] = set()
         for i, msg in enumerate(messages):
             if msg.role == "assistant" and msg.tool_calls:
                 for call in msg.tool_calls:
                     call_id = call.get("id")
+                    if call_id is None:
+                        continue
                     for j in range(i + 1, len(messages)):
-                        if messages[j].tool_call_id == call_id:
+                        if j not in used and messages[j].tool_call_id == call_id:
                             pairs.append((i, j))
+                            used.add(j)
                             break
         return pairs
 
