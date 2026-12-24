@@ -1,5 +1,50 @@
 # Lessons Learned
 
+## 2026-12-23: Patch the file-search glob library without dropping Python 3.11.0
+
+The locked dependency audit began failing on every branch once CVE-2026-141598
+was published on 2026-12-22. No repository change caused it.
+
+Confirmed cause: the lock held wcmatch 11.2. File search compiles globs with
+`GLOBSTAR`, the affected mode, so a long path matched against a pattern with
+several `**` could stall a search.
+
+Repair: allow `wcmatch>=13.0,<14`. The fix first shipped in 13.0, which supports
+Python 3.11.0 to 3.11.4. Releases from 13.0.1 need a bracex that requires Python
+3.11.5, so the lock keeps 13.0 for the older patch releases and a later release
+elsewhere. Python 3.10 keeps its separate matcher.
+
+Regression test: `test_globstar_chain_stays_bounded_on_a_long_path` runs the
+search matcher in a subprocess with a time limit.
+
+Prevention: check the first fixed release before giving up a supported Python
+version, not only the latest one.
+
+## 2026-12-23: Retire the 2 MB owner catalog limit
+
+Once an owner catalog passed 2,000,000 bytes, a paged catalog read returned an
+error. The query-time projection raised, which also failed a reference search
+unless it filtered to another kind or harness.
+
+Confirmed cause: the fixed `MAX_CATALOG_BYTES` acted as a content budget, so
+ordinary growth was treated like a damaged file.
+
+Repair: raise the bound to 16 MB, equal to the state reader's ceiling. It is now
+only a corruption guard. Descriptor, UTF-8, pattern count and page checks are
+unchanged.
+
+Regression tests: `test_catalog_above_two_megabytes_is_read_and_projected`
+reads, projects and looks up a synthetic catalog above the old limit.
+`test_catalog_guard_stays_within_the_state_reader_ceiling` keeps the guard
+usable by the state reader.
+
+Local verification: all 59 catalog tool tests pass, and the first new test
+fails against the old limit. M8 recorded nine local passes, five external
+blockers and no failures. Nathan passed 17 correctness checks and 31 workloads.
+This does not cover hosted platforms or an installed runtime.
+
+Prevention: update the reader before a generator that writes larger files.
+Installed runtimes keep the old limit until they are updated separately.
 
 ## 2026-12-17: Reconcile the public QC stack on the current main
 
