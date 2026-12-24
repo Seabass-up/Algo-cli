@@ -18,6 +18,11 @@ reads, projects and looks up a synthetic catalog above the old limit.
 `test_catalog_guard_stays_within_the_state_reader_ceiling` keeps the guard
 usable by the state reader.
 
+Local verification: all 59 catalog tool tests pass, and the first new test
+fails against the old limit. M8 recorded nine local passes, five external
+blockers and no failures. Nathan passed 17 correctness checks and 31 workloads.
+This does not cover hosted platforms or an installed runtime.
+
 Prevention: update the reader before a generator that writes larger files.
 Installed runtimes keep the old limit until they are updated separately.
 

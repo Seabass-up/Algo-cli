@@ -4781,6 +4781,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:f9e85775f43b4e828a62f20e087c9f9060e2f3d97cd65c3c956852a9253c9274",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:4142d8af26de59913d818443c3820c126d9d715c7d1c5ae4ab022d5df454786d",
+          "timestamp": "2026-12-24T01:33:43Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Owner catalog size limit change; frozen source sha256:7e03dfe09e14418ec1ea6f684cb481567276981ce63535faf3288eae7f18b175",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8163,6 +8172,24 @@
           "timestamp": "2026-12-17T17:08:12Z",
           "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
           "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:e8cbf5716b982af4070c08a37391a98a919572745e243bea7397b230aa314c1c",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:4142d8af26de59913d818443c3820c126d9d715c7d1c5ae4ab022d5df454786d",
+          "timestamp": "2026-12-24T01:33:43Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "Owner catalog size limit change; frozen source sha256:7e03dfe09e14418ec1ea6f684cb481567276981ce63535faf3288eae7f18b175",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:5f6989f5381dd481bf203ed53c9641308e89f5d112e263b5461f5cf7bc55b11e",
+          "timestamp": "2026-12-24T01:33:43Z",
+          "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
+          "scope": "Owner catalog size limit change; frozen source sha256:cb400b07c055e6d5e51002488b8861a1086ff6b5b85dc6635e5fa9e276f42a89",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
