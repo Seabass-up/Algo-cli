@@ -4781,6 +4781,15 @@
           "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
           "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:f9e85775f43b4e828a62f20e087c9f9060e2f3d97cd65c3c956852a9253c9274",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "qualification",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:8270f900ddabae0fcec37ec95aa4c61206dcafe7adcbfac47a11844d134c045c",
+          "timestamp": "2026-12-24T01:54:40Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "wcmatch 13 security update; frozen source sha256:5bce962a46f3ed4195f3aff2ec846b4a24814504bf814d7f1ac86c76d609be06",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
     },
@@ -8163,6 +8172,24 @@
           "timestamp": "2026-12-17T17:08:12Z",
           "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
           "scope": "PR 98 Decider and diagnostic regression reconciliation on public main; frozen source sha256:e8cbf5716b982af4070c08a37391a98a919572745e243bea7397b230aa314c1c",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/grace-m8-local-qualification.json",
+          "digest": "sha256:8270f900ddabae0fcec37ec95aa4c61206dcafe7adcbfac47a11844d134c045c",
+          "timestamp": "2026-12-24T01:54:40Z",
+          "result": "status blocked: 9 local metrics passed, 5 external metrics blocked, 0 failures; public_claim_eligible is false",
+          "scope": "wcmatch 13 security update; frozen source sha256:5bce962a46f3ed4195f3aff2ec846b4a24814504bf814d7f1ac86c76d609be06",
+          "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
+        },
+        {
+          "kind": "benchmark",
+          "path_or_command": "hardening/nathan-agent-runtime-qualification.json",
+          "digest": "sha256:8cbc7637a4aee2e985cf1ee387389f384707d345a920f099b95e07c78e08b659",
+          "timestamp": "2026-12-24T01:54:40Z",
+          "result": "status pass: 17 correctness checks and 31 workloads; public_claim_eligible is false",
+          "scope": "wcmatch 13 security update; frozen source sha256:659c512fe28026f8c4d3a88f01e361bf46575578597d613d65490643236accbc",
           "limitations": "Local qualification only. No hosted platforms, browser, signing or live provider claims."
         }
       ]
