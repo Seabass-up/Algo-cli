@@ -4,6 +4,12 @@ All notable changes to Algo CLI are documented here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- Read owner catalogs larger than 2 MB. The former fixed limit made catalog
+  reads and reference searches fail once a catalog grew past it. The remaining
+  16 MB bound only guards against damaged files.
+
 ## [0.20.5] - 2026-12-16
 
 ### Added

@@ -170,11 +170,29 @@ def test_overlapping_anchor_is_ambiguous():
     assert path.read_text() == "# aaa\n"
 
 
+def test_catalog_above_two_megabytes_is_read_and_projected():
+    text = "# Synthetic\n\n" + "".join(
+        f"### A{number}. Sample {number}\n\n**Status:** proposed\n\n" + "filler words " * 200 + "\n\n"
+        for number in range(1, 901)
+    )
+    path = _owner_catalog(text)
+    assert path.stat().st_size > 2_000_000
+    page = json.loads(catalog.algorithm_catalog_read())
+    assert page["ok"] and page["total_bytes"] == path.stat().st_size
+    assert catalog._reference_index({"records": []})["owner_catalog_patterns"] == 900
+    assert "Sample 900" in catalog._read_reference_pattern("algo-cli:algorithm:ALGO.md#A900", 4_000)
+
+
+def test_catalog_guard_stays_within_the_state_reader_ceiling():
+    assert 0 < catalog.MAX_CATALOG_BYTES <= config.MAX_JSON_STATE_BYTES
+
+
 def test_oversize_and_invalid_encoding_fail_closed(monkeypatch):
     path = _owner_catalog("# too large\n")
+    original = catalog.MAX_CATALOG_BYTES
     monkeypatch.setattr(catalog, "MAX_CATALOG_BYTES", 5)
     assert catalog.algorithm_catalog_read().startswith("Error:")
-    monkeypatch.setattr(catalog, "MAX_CATALOG_BYTES", 2_000_000)
+    monkeypatch.setattr(catalog, "MAX_CATALOG_BYTES", original)
     path.write_bytes(b"\xff")
     assert catalog.algorithm_catalog_read().startswith("Error:")
 

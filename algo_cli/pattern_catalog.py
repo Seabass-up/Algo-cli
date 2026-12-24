@@ -16,7 +16,8 @@ from types import MappingProxyType
 from .intelligence.catalog_verifier import CatalogVerifier
 
 
-MAX_CATALOG_BYTES = 2_000_000
+# Corruption guard, not a content budget. Equals config.MAX_JSON_STATE_BYTES, the state reader's ceiling.
+MAX_CATALOG_BYTES = 16 * 1024 * 1024
 MAX_PATTERNS = 4096
 MAX_PATTERN_INDEX_CHARS = 32_000
 _RULE_FIELDS = {"environments", "prerequisites", "conflicts", "resource_costs", "fallback"}

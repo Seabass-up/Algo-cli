@@ -1,5 +1,25 @@
 # Lessons Learned
 
+## 2026-12-23: Retire the 2 MB owner catalog limit
+
+Once an owner catalog passed 2,000,000 bytes, a paged catalog read returned an
+error. The query-time projection raised, which also failed a reference search
+unless it filtered to another kind or harness.
+
+Confirmed cause: the fixed `MAX_CATALOG_BYTES` acted as a content budget, so
+ordinary growth was treated like a damaged file.
+
+Repair: raise the bound to 16 MB, equal to the state reader's ceiling. It is now
+only a corruption guard. Descriptor, UTF-8, pattern count and page checks are
+unchanged.
+
+Regression tests: `test_catalog_above_two_megabytes_is_read_and_projected`
+reads, projects and looks up a synthetic catalog above the old limit.
+`test_catalog_guard_stays_within_the_state_reader_ceiling` keeps the guard
+usable by the state reader.
+
+Prevention: update the reader before a generator that writes larger files.
+Installed runtimes keep the old limit until they are updated separately.
 
 ## 2026-12-17: Reconcile the public QC stack on the current main
 
