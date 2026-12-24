@@ -63,6 +63,13 @@ def test_percentile_without_a_recorded_maximum_keeps_the_bucket_estimate() -> No
     assert histogram.percentile(100) == 256
 
 
+def test_first_bucket_tells_a_missing_maximum_from_an_observed_zero() -> None:
+    assert Log2Histogram.from_dict({"count": 1, "buckets": [1] + [0] * 15}).percentile(50) == 64
+    histogram = Log2Histogram()
+    histogram.observe(0)
+    assert histogram.percentile(50) == 0
+
+
 # --- gatherer ---------------------------------------------------------------
 
 
